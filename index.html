@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>國一下第三次段考｜全科隨身複習系統（數學＋國文＋英文深度講義版）</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --nav-bg: #0f172a;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --primary-light: #eff6ff;
+    --accent: #f59e0b;
+    --ok: #16a34a;
+    --ok-bg: #dcfce7;
+    --err: #dc2626;
+    --err-bg: #fee2e2;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #cbd5e1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 80px; line-height: 1.55; }
+
+  /* 頂部固定導覽列 */
+  .topbar {
+    position: sticky; top: 0; z-index: 200;
+    background: var(--nav-bg); color: #fff;
+    box-shadow: 0 4px 14px rgba(15,23,42,0.22);
+  }
+  .topbar-main {
+    max-width: 1020px; margin: 0 auto; padding: 10px 14px 8px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.05rem; letter-spacing: 0.3px; }
+  .brand-badge { background: linear-gradient(135deg, #3b82f6, #06b6d4); font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+
+  .stats-pill-group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .stat-pill {
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.16);
+    padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .streak-fire { color: #fbbf24; }
+
+  /* 七科橫向捲動列 */
+  .subject-bar {
+    background: #1e293b; border-top: 1px solid rgba(255,255,255,0.08);
+    overflow-x: auto; white-space: nowrap; padding: 7px 14px;
+    scrollbar-width: none;
+  }
+  .subject-bar::-webkit-scrollbar { display: none; }
+  .subject-bar-inner { max-width: 1020px; margin: 0 auto; display: flex; gap: 7px; }
+  .sub-btn {
+    border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.06); color: #cbd5e1;
+    padding: 6px 13px; border-radius: 999px; font-size: 0.84rem; font-weight: 700;
+    cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .sub-btn:hover { background: rgba(255,255,255,0.14); color: #fff; }
+  .sub-btn.active { background: #3b82f6; border-color: #60a5fa; color: #fff; box-shadow: 0 2px 8px rgba(59,130,246,0.45); }
+  .sub-btn.locked { opacity: 0.62; }
+  .tag-ready { background: #22c55e; color: #052e16; font-size: 0.68rem; padding: 1px 6px; border-radius: 6px; font-weight: 800; }
+  .tag-soon { background: #475569; color: #e2e8f0; font-size: 0.68rem; padding: 1px 6px; border-radius: 6px; }
+
+  /* 主容器 */
+  .container { max-width: 1020px; margin: 16px auto; padding: 0 14px; }
+
+  /* 模式切換與單元篩選卡 */
+  .control-panel {
+    background: var(--card); border-radius: 16px; padding: 14px 16px;
+    border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+    margin-bottom: 16px;
+  }
+  .mode-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .mode-btn {
+    padding: 10px 8px; border-radius: 12px; border: 1.5px solid #e2e8f0;
+    background: #f8fafc; color: #475569; font-weight: 800; font-size: 0.9rem;
+    cursor: pointer; transition: all 0.15s; text-align: center;
+  }
+  .mode-btn.active { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+
+  .unit-filter-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .unit-label { font-size: 0.82rem; font-weight: 700; color: var(--muted); margin-right: 4px; }
+  .unit-chip {
+    padding: 5px 11px; border-radius: 8px; font-size: 0.8rem; font-weight: 700;
+    border: 1.5px solid #cbd5e1; background: #fff; color: #334155; cursor: pointer;
+    user-select: none; transition: all 0.12s;
+  }
+  .unit-chip.checked { background: #dbeafe; border-color: #3b82f6; color: #1e40af; }
+
+  .encourage-bar {
+    margin-top: 12px; padding: 9px 13px; border-radius: 10px;
+    background: linear-gradient(90deg, #eff6ff, #f0fdf4);
+    border: 1px solid #bfdbfe; color: #1e3a8a; font-size: 0.86rem; font-weight: 700;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+  }
+
+  /* 講義筆記區 */
+  .notes-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  .note-card {
+    background: var(--card); border-radius: 16px; padding: 18px 20px;
+    border: 1.5px solid #e2e8f0; box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+  }
+  .note-unit-tag {
+    display: inline-block; background: #dbeafe; color: #1e40af;
+    font-size: 0.76rem; font-weight: 800; padding: 3px 10px; border-radius: 6px; margin-bottom: 6px;
+  }
+  .note-title { font-size: 1.12rem; font-weight: 800; color: #0f172a; margin-bottom: 12px; border-bottom: 2px solid #f1f5f9; padding-bottom: 8px; }
+  .note-points { list-style: none; display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px; }
+  .note-points li {
+    position: relative; padding-left: 18px; font-size: 0.94rem; color: #1e293b; line-height: 1.65;
+  }
+  .note-points li::before {
+    content: "▸"; position: absolute; left: 0; top: 0; color: var(--primary); font-weight: 900;
+  }
+  .note-trap {
+    background: #fef2f2; border-left: 4px solid #ef4444; padding: 10px 13px;
+    border-radius: 8px; font-size: 0.88rem; color: #991b1b; font-weight: 600; line-height: 1.55;
+  }
+
+  /* 測驗工具列 */
+  .quiz-toolbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    background: #fff; padding: 12px 16px; border-radius: 14px; border: 1px solid #e2e8f0; margin-bottom: 14px;
+  }
+  .btn {
+    border: none; border-radius: 10px; padding: 8px 14px; font-weight: 800; font-size: 0.86rem;
+    cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-amber { background: #f59e0b; color: #fff; }
+  .btn-amber:hover { background: #d97706; }
+  .btn-ghost { background: #f1f5f9; color: #334155; }
+  .btn-ghost:hover { background: #e2e8f0; }
+
+  /* 題目卡片 */
+  .q-card {
+    background: var(--card); border: 1.5px solid #e2e8f0; border-radius: 16px;
+    padding: 16px 18px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(15,23,42,0.03);
+    transition: border-color 0.2s;
+  }
+  .q-card.solved-ok { border-color: #22c55e; background: #fafffb; }
+  .q-card.solved-err { border-color: #ef4444; background: #fffafa; }
+  .q-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .q-badges { display: flex; gap: 6px; align-items: center; }
+  .q-no { background: #0f172a; color: #fff; font-weight: 800; font-size: 0.8rem; padding: 2px 9px; border-radius: 6px; }
+  .q-type-tag { background: #f1f5f9; color: #475569; font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; }
+  .q-stem { font-size: 1.02rem; font-weight: 700; color: #0f172a; margin-bottom: 14px; line-height: 1.65; white-space: pre-line; }
+
+  /* 單選選項 */
+  .mc-options { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  @media (min-width: 640px) { .mc-options { grid-template-columns: 1fr 1fr; } }
+  .mc-opt {
+    text-align: left; padding: 11px 14px; border-radius: 12px;
+    border: 1.5px solid #cbd5e1; background: #fff; color: #1e293b;
+    font-size: 0.94rem; font-weight: 600; cursor: pointer; transition: all 0.12s;
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+  .mc-opt:hover { border-color: var(--primary); background: var(--primary-light); }
+  .mc-opt.opt-ok { background: var(--ok-bg); border-color: var(--ok); color: #14532d; font-weight: 800; }
+  .mc-opt.opt-err { background: var(--err-bg); border-color: var(--err); color: #7f1d1d; }
+
+  /* 計算鍵盤輸入 */
+  .calc-box { display: flex; flex-direction: column; gap: 10px; }
+  .calc-display-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .calc-input {
+    flex: 1; min-width: 180px; padding: 10px 14px; border-radius: 10px;
+    border: 2px solid #94a3b8; font-size: 1.08rem; font-weight: 800; color: #0f172a;
+    background: #f8fafc;
+  }
+  .calc-input:focus { outline: none; border-color: var(--primary); background: #fff; }
+  .keypad { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; max-width: 440px; }
+  .key-btn {
+    padding: 10px 4px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc;
+    font-size: 1rem; font-weight: 800; color: #0f172a; cursor: pointer; text-align: center;
+  }
+  .key-btn:active { background: #dbeafe; transform: scale(0.97); }
+  .key-op { background: #e2e8f0; color: #1e3a8a; }
+  .key-del { background: #fee2e2; color: #b91c1c; }
+
+  /* 配對連連看 */
+  .match-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .match-col { display: flex; flex-direction: column; gap: 8px; }
+  .match-item {
+    padding: 10px 12px; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #fff;
+    font-size: 0.9rem; font-weight: 700; text-align: center; cursor: pointer; transition: all 0.12s;
+    min-height: 46px; display: flex; align-items: center; justify-content: center;
+  }
+  .match-item.selected { border-color: #2563eb; background: #dbeafe; color: #1e40af; transform: scale(1.02); }
+  .match-item.matched { border-color: #16a34a; background: #dcfce7; color: #14532d; pointer-events: none; opacity: 0.88; }
+  .match-item.shake { border-color: #dc2626; background: #fee2e2; }
+
+  /* 回饋與解析 */
+  .feedback-row { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .fb-pill { padding: 5px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: 800; }
+  .fb-ok { background: var(--ok-bg); color: var(--ok); }
+  .fb-err { background: var(--err-bg); color: var(--err); }
+  .exp-box {
+    margin-top: 10px; padding: 11px 14px; border-radius: 10px;
+    background: #f8fafc; border-left: 4px solid #3b82f6;
+    font-size: 0.9rem; color: #334155; line-height: 1.6; display: none;
+  }
+  .exp-box.show { display: block; }
+
+  /* 錯題診斷長條圖 */
+  .diag-card {
+    background: #fff; border-radius: 16px; padding: 16px 18px; border: 1px solid #e2e8f0; margin-bottom: 16px;
+  }
+  .diag-row { margin-bottom: 10px; }
+  .diag-label { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; }
+  .diag-bar-bg { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .diag-bar-fill { height: 100%; background: linear-gradient(90deg, #f97316, #ef4444); border-radius: 999px; transition: width 0.4s; }
+
+  /* 建置中提示卡 */
+  .coming-card {
+    background: #fff; border-radius: 18px; padding: 28px 22px; text-align: center;
+    border: 1.5px dashed #94a3b8;
+  }
+  .coming-card h2 { font-size: 1.25rem; margin-bottom: 8px; color: #0f172a; }
+  .coming-card p { color: #64748b; font-size: 0.94rem; margin-bottom: 16px; }
+  .roadmap-list { display: inline-flex; flex-direction: column; gap: 8px; text-align: left; background: #f8fafc; padding: 14px 18px; border-radius: 12px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-main">
+    <div class="brand">
+      <span>🎒 國一下第三次段考｜全科隨身複習系統</span>
+      <span class="brand-badge">數學＋國文＋英文 600題深度版</span>
+    </div>
+    <div class="stats-pill-group">
+      <div class="stat-pill"><span class="streak-fire">🔥 連對</span> <span id="st-streak">0</span></div>
+      <div class="stat-pill">⭐ 累計答對 <span id="st-total-ok">0</span></div>
+      <div class="stat-pill">📕 錯題庫 <span id="st-wrong-count">0</span></div>
+    </div>
+  </div>
+  <div class="subject-bar">
+    <div class="subject-bar-inner" id="subject-tabs"></div>
+  </div>
+</div>
+
+<div class="container" id="main-app"></div>
+
+<script>
+// ============================================================================
+// 1. 全科單元結構設定
+// ============================================================================
+const SUBJECTS = [
+  {
+    id: 'math', name: '1. 數學 (南一)', ready: true,
+    units: [
+      { id: 'm1', name: '4-1 認識函數' },
+      { id: 'm2', name: '4-2 函數圖形' },
+      { id: 'm3', name: '5-1 一元一次不等式' },
+      { id: 'm4', name: '5-2 解一元一次不等式與應用' }
+    ]
+  },
+  {
+    id: 'chi', name: '2. 國文 (康軒)', ready: true,
+    units: [
+      { id: 'c1', name: 'L7 兒時記趣' },
+      { id: 'c2', name: 'L8 紙船印象' },
+      { id: 'c3', name: 'L9 下雨天，真好' },
+      { id: 'c4', name: '自學 鬧元宵' }
+    ]
+  },
+  {
+    id: 'eng', name: '3. 英文 (翰林)', ready: true,
+    units: [
+      { id: 'e1', name: "U5 What's the day? (月份與日期)" },
+      { id: 'e2', name: 'U6 There are some elephants over there (there is/are)' }
+    ]
+  },
+  {
+    id: 'bio', name: '4. 生物 (康軒)', ready: false,
+    units: [
+      { id: 'b1', name: '5-1 生物的分類' },
+      { id: 'b2', name: '5-2 原核、原生與菌物界' },
+      { id: 'b3', name: '5-3 植物界' },
+      { id: 'b4', name: '5-4 動物界' },
+      { id: 'b5', name: '6-1 生態系的組成與能量流動' }
+    ]
+  },
+  {
+    id: 'his', name: '5. 歷史 (翰林)', ready: false,
+    units: [
+      { id: 'h1', name: '第5章 戰後臺灣的政治變遷' },
+      { id: 'h2', name: '第6章 戰後臺灣的經濟與社會文化' }
+    ]
+  },
+  {
+    id: 'geo', name: '6. 地理 (翰林)', ready: false,
+    units: [
+      { id: 'g1', name: '第5章 區域特色與發展差異' },
+      { id: 'g2', name: '第6章 臺灣的國際連結與全球化' }
+    ]
+  },
+  {
+    id: 'civ', name: '7. 公民 (翰林)', ready: false,
+    units: [
+      { id: 'v1', name: '第5章 社會規範與社會控制' },
+      { id: 'v2', name: '第6章 社會變遷與多元文化' }
+    ]
+  }
+];
+
+// ============================================================================
+// 2. 重點講義筆記庫（數學 8 張 + 國文 8 張 + 英文 12 張）
+// ============================================================================
+const NOTES_DB = {
+  math: [
+    {
+      unit: 'm1', title: '重點 1｜函數的定義與「一對一 / 多對一」判斷法則',
+      points: [
+        '給定兩個變數 x 與 y，若對於「每一個」給定的 x 值，都「恰有一個」y 值與之對應，則稱 y 是 x 的函數，記作 y = f(x)。',
+        '生活實例口訣：「一人一票制」── 學生(x) 對應 生日(y) 是函數（不同人可同天生日＝多對一）；但 生日(x) 對應 學生(y) 不是函數（同一天可能有多人＝一對多）。',
+        '常見函數關係：正方形周長 y = 4x（是函數）、圓面積 y = πx²（是函數）、平年月份天數 y = f(x)（是函數，如 f(2)=28, f(4)=30）。',
+        '非函數反例：|y| = x（當 x = 4 時，y = 4 或 -4，一對二）、y² = x（當 x = 9 時，y = ±3，一對二）。'
+      ],
+      trap: '⚠️ 段考最大地雷：「x 是 y 的函數」與「y 是 x 的函數」主客體相反！判斷「y 是否為 x 的函數」時，必須檢查「每個 x 是否只對應唯一一個 y」，與 y 有沒有重複無關。'
+    },
+    {
+      unit: 'm1', title: '重點 2｜函數求值 f(a) 與線型函數結構',
+      points: [
+        '函數值 f(a) 的意義：將 x = a 代入函數關係式所得的 y 值。例如 f(x) = 3x - 5，則 f(-2) = 3(-2) - 5 = -11。',
+        '常數函數：f(x) = c（c 為常數），無論 x 代入任何數，函數值永遠固定為 c。例如 f(x) = 7，則 f(100) + f(-50) = 7 + 7 = 14。',
+        '一次函數：f(x) = ax + b（其中 a ≠ 0），x 的最高次方為 1。若 b = 0，即 f(x) = ax，稱為正比函數（圖形必通過原點）。',
+        '線型函數統稱：「一次函數」與「常數函數」在坐標平面上的圖形皆為直線，故合稱為「線型函數」。'
+      ],
+      trap: '⚠️ 段考最大地雷：題目若問「y = ax + b 為一次函數」，必須先確認 a ≠ 0；若 a = 0 則退化為「常數函數」，不再是一次函數，但仍屬於「線型函數」。'
+    },
+    {
+      unit: 'm2', title: '重點 3｜函數圖形的鉛垂線檢驗法與直線方程式求法',
+      points: [
+        '鉛垂線檢驗法：在坐標平面上，任作一條平行 y 軸的直線（鉛垂線），若與圖形「最多只有 1 個交點」，則該圖形為 y 是 x 的函數圖形；若有 2 個或以上交點（如圓形、拋物線開口向左/右、鉛垂線 x = 3），則不是函數。',
+        '常數函數 y = c 的圖形：一條平行 x 軸的水平線，通過 (0, c)。當 c = 0 時，y = 0 即為 x 軸本身。',
+        '一次函數 y = ax + b 的斜率方向：a > 0 時直線由左下向右上傾斜（遞增）；a < 0 時直線由左上向右下傾斜（遞減）；b 為直線與 y 軸交點的縱坐標 (0, b)。',
+        '已知兩點求線型函數：設 y = ax + b，將兩點坐標分別代入解聯立方程式，即可求出 a 與 b。'
+      ],
+      trap: '⚠️ 段考最大地雷：鉛垂線 x = k 本身「不是」y 是 x 的函數（因為 x = k 對應無限多個 y 值）；水平線 y = k 才是常數函數！'
+    },
+    {
+      unit: 'm2', title: '重點 4｜函數圖形與兩軸圍成的三角形面積與應用',
+      points: [
+        '求直線 y = ax + b 與兩軸交點：令 x = 0 得 y 軸交點 (0, b)；令 y = 0 得 x 軸交點 (-b/a, 0)。',
+        '與兩坐標軸圍成的直角三角形面積公式：面積 = ½ × |x軸截距| × |y軸截距| = ½ × |-b/a| × |b|（長度務必加絕對值）。',
+        '兩直線交點意義：兩函數 y = f(x) 與 y = g(x) 圖形的交點坐標，即為聯立方程式的解，代表在該 x 值時兩函數值相等。',
+        '分段線型函數應用（計程車資、水電費階梯計價）：注意起跳區間為水平線（常數函數），超過起跳點後轉為斜直線（一次函數），轉折點處兩段函數值相等。'
+      ],
+      trap: '⚠️ 段考最大地雷：計算三角形面積時，若交點在負向（例如 (-4, 0)），線段長度必須取絕對值 4，切勿直接用 -4 相乘導致面積出現負號！'
+    },
+    {
+      unit: 'm3', title: '重點 5｜一元一次不等式的列式與「不超過 / 未滿」關鍵字',
+      points: [
+        '不等號翻譯精準對照：「大於 / 超過 / 高於」用 > ；「小於 / 未滿 / 低於 / 不足」用 < 。',
+        '含等號關鍵字：「大於或等於 / 不小於 / 不低於 / 至少 / 最少 / 以上」用 ≥ ；「小於或等於 / 不大於 / 不超過 / 至多 / 最多 / 以下」用 ≤ 。',
+        '三一律與遞移律：任意兩數 a, b 必滿足 a > b、a = b 或 a < b 恰一種；若 a > b 且 b > c，則 a > c。',
+        '檢驗不等式的解：將數值代入未知數，使不等號左右兩邊大小關係成立者，即為不等式的解（通常有無限多個解）。'
+      ],
+      trap: '⚠️ 段考最大地雷：「不超過 500 元」包含 500 元，應寫成 x ≤ 500；「未滿 500 元」不包含 500 元，應寫成 x < 500，一字之差符號完全不同！'
+    },
+    {
+      unit: 'm3', title: '重點 6｜不等式的等量公理與「乘除負數必轉向」鐵律',
+      points: [
+        '加減不變向：不等式兩邊同加或同減一個數（無論正負），不等號方向「不變」。若 a > b，則 a ± c > b ± c。',
+        '乘除正數不變向：不等式兩邊同乘或同除一個「正數」，不等號方向「不變」。若 a > b 且 c > 0，則 ac > bc。',
+        '乘除負數必轉向：不等式兩邊同乘或同除一個「負數」，不等號方向「必須顛倒」！若 a > b 且 c < 0，則 ac < bc（> 變 <，≥ 變 ≤）。',
+        '去分母技巧：同乘各分母的正最小公倍數，可避免負公倍數造成忘記轉向的失誤；分子為多項式時務必加括號。'
+      ],
+      trap: '⚠️ 段考最大地雷：解 -3x ≥ 12 時，兩邊同除以 -3，必須轉向得 x ≤ -4！另外，若題目給 ax > b 卻解得 x < b/a，可反推得知 a < 0。'
+    },
+    {
+      unit: 'm4', title: '重點 7｜不等式的數線圖示（實心點 vs 空心點）與範圍逆推',
+      points: [
+        '數線畫法兩步驟：(1) 含等號（≥、≤）畫「實心點 ●」，不含等號（>、<）畫「空心點 ○」；(2) 大於向右畫、小於向左畫。',
+        '已知解的範圍求係數：先將不等式解出含未知係數的範圍，再與題目給定的範圍比對端點相等。',
+        '區間運算（已知 a < x < b，求 mx + n 範圍）：依序進行「先乘除（遇負轉向並交換左右端點）、後加減」。',
+        '整數解個數計算：例如 -2 < x ≤ 4 的整數解有 -1, 0, 1, 2, 3, 4 共 6 個；若題目說「最大整數解為 4」，代表 4 ≤ 右端點 < 5。'
+      ],
+      trap: '⚠️ 段考最大地雷：已知「x > a 的最小整數解為 5」，則 a 的範圍是 4 ≤ a < 5（當 a = 4 時，x > 4 的最小整數解仍是 5，故 4 可以等於，5 不可等於）。'
+    },
+    {
+      unit: 'm4', title: '重點 8｜一元一次不等式應用題（分段計費、折扣、利潤與人數）',
+      points: [
+        '應用題解題五步驟：設未知數 x → 依題意列不等式 → 求解 x 範圍 → 檢驗合理性（人數、個數須為正整數）→ 寫答。',
+        '團體票優惠比較題型：比較「買單張票總價」與「直接買團體票門檻總價」，列出 單價 × x > 團體人數 × 優惠單價，求出至少幾人買團體票較划算。',
+        '利潤與定價問題：售價 = 定價 × 折扣；利潤 = 售價 - 成本。若要「至少賺 20%」，則 售價 - 成本 ≥ 0.2 × 成本。',
+        '分配問題（餘不足轉不等式）：每人分 a 個剩 b 個，改分 c 個時最後一人「有分到但不足 c 個」，列式為 0 < 總數 - c(人數 - 1) < c。'
+      ],
+      trap: '⚠️ 段考最大地雷：求出解為 x > 14.2 時，若 x 代表人數或物品件數，問「至少需要多少」，答案應無條件進位取整數 15，不可四捨五入寫 14！'
+    }
+  ],
+  chi: [
+    {
+      unit: 'c1', title: '重點 1｜《兒時記趣》作者沈復與「物外之趣」核心主旨',
+      points: [
+        '作者與出處：沈復，字三白，清代蘇州人，著有自傳體散文《浮生六記》（共六卷，今存〈閨房記樂〉、〈閒情記趣〉、〈坎坷記愁〉、〈浪遊記快〉四卷），本文節選自〈閒情記趣〉。',
+        '全文總綱：「余憶童稚時，能張目對日，明察秋毫。見藐小微物，必細察其紋理，故時有物外之趣。」點出獲得物外之趣的兩大條件：① 敏銳的觀察力（明察秋毫、細察紋理）＋ ② 豐富的想像力。',
+        '三件趣事結構（總—分式）：① 觀蚊成鶴（夏蚊成雷 → 私擬作群鶴舞空 → 留蚊於素帳中，徐噴以煙，作青雲白鶴觀）；② 神遊山林（以叢草為林，蟲蟻為獸，土礫凸者為丘，凹者為壑，神遊其中，怡然自得）；③ 鞭打蛤蟆（二蟲鬥草間 → 龐然大物拔山倒樹而來，蓋一癩蝦蟆也 → 捉蝦蟆，鞭數十，驅之別院）。',
+        '情感轉折層次：從「怡然稱快」、「怡然自得」的陶醉喜悅，到看見癩蝦蟆吞食二蟲時的「呀然驚恐」，最後轉為「鞭數十，驅之別院」的正義感與童真憐憫（只驅逐而不殺害）。'
+      ],
+      trap: '⚠️ 段考最大地雷：「拔山倒樹而來」表面上寫得氣勢驚人，實則是「以大喻小」的誇飾修辭，指一隻癩蝦蟆走過叢草與土礫；「鞭數十，驅之別院」展現作者懲惡卻不殘忍的赤子之心。'
+    },
+    {
+      unit: 'c1', title: '重點 2｜《兒時記趣》高頻文言字詞義、通同字與成語典故',
+      points: [
+        '一字多義「之」：① 物外「之」趣、昂首觀「之」（的／代詞指群鶴）；② 心「之」所向（助詞，無義）；③ 驅「之」別院（代詞，指癩蝦蟆）；④ 項為「之」強（代詞，指仰頭觀蚊這件事）。',
+        '通同字與特殊讀音：「項為之『強』」通「僵」，讀 ㄐㄧㄤ（僵硬）；「鶴『唳』雲端」讀 ㄌㄧˋ（鳥鳴）；「凹者為『壑』」讀 ㄏㄨㄛˋ（山谷）；「『癩』蝦蟆」讀 ㄌㄞˋ。',
+        '倒裝句還原：「徐噴以煙」＝ 以煙徐噴（用煙慢慢噴牠們）；「驅之別院」＝ 驅之（於）別院（省略介詞「於」）。',
+        '課文衍生四大成語：① 明察秋毫（形容目光敏銳，連極細小的事物都能看清楚）；② 怡然自得（形容安適愉快、自得其樂的樣子）；③ 龐然大物（外表龐大的東西，今多帶貶義）；④ 拔山倒樹（形容聲勢極為浩大）。'
+      ],
+      trap: '⚠️ 段考最大地雷：「項為之強」的「強」不可讀 ㄑㄧㄤˊ 或 ㄑㄧㄤˇ，必須讀 ㄐㄧㄤ（通「僵」）；「私擬作群鶴舞空」的「私」是「暗自、私下」的意思，不是自私。'
+    },
+    {
+      unit: 'c2', title: '重點 3｜《紙船印象》作者洪醒夫與母愛象徵意涵',
+      points: [
+        '作者與背景：洪醒夫，彰化二林人，本名洪媽從，擅長描寫臺灣農村人物與鄉土真情，被譽為「田莊作家」。',
+        '「紙船」的雙重象徵：① 表面是童年雨天在院子積水處玩耍的玩具，代表無憂無慮的童真；② 深層象徵「母親的愛心與慈暉」，每一艘紙船都是母親在農忙之餘用心摺出的祝福。',
+        '情感對比與轉折：作者小時候只顧著玩紙船、爭搶誰的船漂得遠，卻未曾體會母親在雨天裡「渴望雨水滋潤農作物、又擔憂颱風豪雨成災」的矛盾心境；長大後才悟出紙船承載的深厚母愛。',
+        '首尾呼應結構：開頭寫每個人都有難忘的童年回憶（如「過年時的紅包、廟會的歌仔戲」），引出紙船；結尾呼應母親的愛永遠航行在記憶長河中，期盼自己也能為子女摺出同樣溫暖的紙船。'
+      ],
+      trap: '⚠️ 段考最大地雷：文中提到「母親在雨天裡摺紙船」，並非因為母親閒暇無事，而是農村遇雨無法下田，母親藉著為孩子摺紙船來陪伴孩子並排解對農作收成的憂慮。'
+    },
+    {
+      unit: 'c2', title: '重點 4｜《紙船印象》修辭藝術（排比、層遞、譬喻、轉化）',
+      points: [
+        '排比與層遞：「有的……有的……有的……」描寫各式各樣的紙船（如甫下水即沉沒的、漂得又穩又遠的），以排比句型鋪陳童年熱鬧生動的畫面。',
+        '譬喻修辭：「這些紙船都是有感情的，因為它們大都出自母親的巧手」── 將母親摺的紙船比作充滿生命與情感的載體；「熱鐵烙膚」形容深刻銘印在心底、永難磨滅的記憶。',
+        '轉化（擬人）修辭：「紙船在水中載浮載沉，彷彿在訴說著童年的秘密」、「它們在我們心中航行」，賦予紙船人的動作與情感。',
+        '視覺與心理描寫：透過「五顏六色的花紙」、「在泥水裡打轉」等鮮明意象，襯托母親粗糙卻靈巧的雙手，展現鄉土文學質樸動人的力量。'
+      ],
+      trap: '⚠️ 段考最大地雷：「熱鐵烙膚」在文中是用來形容「某些童年記憶像熱鐵烙在皮膚上一樣深刻難忘」，屬於譬喻（明喻），並非真的被燙傷。'
+    },
+    {
+      unit: 'c3', title: '重點 5｜《下雨天，真好》作者琦君與懷舊散文特色',
+      points: [
+        '作者與文學地位：琦君，本名潘希真，浙江永嘉人，散文以「懷舊憶往」著稱，風格溫柔敦厚、婉約細膩，善用白描與感官摹寫，有「臺灣文壇永恆的母親」美譽。',
+        '文眼與情節脈絡：全文以「下雨天，真好」為情感核心（文眼），按照「時間順序」推進：① 童年故鄉杭州／永嘉的梅雨季（母親講故事、吹笛子、做春捲、大夥兒在長廊玩耍、去大殿聽盲人說書）；② 少年在杭州西湖讀書時（雨中漫步蘇堤、白堤的詩意）；③ 成年來臺後（獨自坐在燈下聽雨，懷念母親與故鄉，感嘆「如果母親在，該有多好」）。',
+        '對比手法：大人在雨天憂愁（怕發霉、無法外出工作），孩子卻歡呼「下雨天，真好」（因為雨天母親不用忙農活，可以專心陪伴在身邊）。',
+        '情感昇華：從童年單純喜歡下雨天的「熱鬧與陪伴」，昇華為成年後對母親、故鄉與逝去歲月的「深沉思念」。'
+      ],
+      trap: '⚠️ 段考最大地雷：文末寫「如果母親在，該有多好」，與開頭的「下雨天，真好」形成對比──同樣是下雨天，童年有母親陪伴所以「真好」，成年後失去母親只剩孤寂，更顯思親之痛。'
+    },
+    {
+      unit: 'c3', title: '重點 6｜《下雨天，真好》五感摹寫與疊字修辭精析',
+      points: [
+        '聽覺摹寫：「淅瀝淅瀝」、「滴滴答答」的雨聲，以及母親悠揚的「笛聲」、阿榮伯說書的「鼓板聲」，交織成溫暖的童年交響曲。',
+        '視覺與味覺摹寫：母親在雨天炸金黃酥脆的「春捲」、煮熱騰騰的點心，以及雨後西湖「煙雨濛濛、綠柳如煙」的畫面，充滿濃郁的生活氣息。',
+        '疊字詞彙運用：大量使用「淅瀝淅瀝」、「滴滴答答」、「朦朦朧朧」、「靜悄悄」、「亮晶晶」等疊字，增強散文的音韻節奏感與抒情韻味。',
+        '《紙船印象》與《下雨天，真好》比較：兩文皆以「雨天」為背景、皆歌頌「母愛與童年」；不同處在於洪醒夫筆調質樸剛健（臺灣農村父輩與母愛），琦君筆調溫婉細膩（江南書香與思親懷鄉）。'
+      ],
+      trap: '⚠️ 段考最大地雷：段考常將《紙船印象》與《下雨天，真好》進行跨課比較──兩課的共同點是「皆以雨天為背景抒發對母親的懷念」，切記不要混淆兩位作者的籍貫與文風！'
+    },
+    {
+      unit: 'c4', title: '重點 7｜自學選文《鬧元宵》民俗文化與動態場面描寫',
+      points: [
+        '元宵節別稱與時間：農曆正月十五日，又稱「上元節」、「小過年」、「燈節」，是春節慶祝活動的最高潮。',
+        '傳統元宵四大習俗：① 賞花燈（各式造型花燈點亮夜空）；② 猜燈謎（又稱「射虎」，將謎語貼在花燈上供人猜射，展現文字機智）；③ 吃元宵／湯圓（象徵團圓美滿，北「滾」元宵、南「包」湯圓）；④ 地方特色民俗（北天燈、南蜂炮、東寒單、澎湖乞龜）。',
+        '點面俱到的場面描寫法：「面」的描寫勾勒整條大街人山人海、鑼鼓喧天、火樹銀花的整體熱鬧氛圍；「點」的描寫聚焦於舞龍舞獅翻騰、猜燈謎人群沉思歡呼等特寫鏡頭。',
+        '修辭與用詞精準度：善用「火樹銀花」、「水洩不通」、「震耳欲聾」、「目不暇給」等四字成語，以及視覺（五彩繽紛）、聽覺（鑼鼓喧天、鞭炮劈啪）的多感官交錯描寫。'
+      ],
+      trap: '⚠️ 段考最大地雷：元宵節在農曆「正月十五」，中秋節才是「八月十五」，重陽節是「九月初九」，七夕是「七月初七」，古典詩詞與民俗題常考節日與詩句配對（如「月上柳梢頭，人約黃昏後」描寫的是元宵節）。'
+    },
+    {
+      unit: 'c4', title: '重點 8｜國一下第三次段考國文語文常識總整理（成語、節日、修辭）',
+      points: [
+        '節日詩句速記：① 元宵節：「火樹銀花合，星橋鐵鎖開」、「眾裡尋他千百度，驀然回首，那人卻在，燈火闌珊處」；② 清明節：「清明時節雨紛紛」；③ 中秋節：「但願人長久，千里共嬋娟」。',
+        '易錯字音字形總匯：「明察秋毫」的「毫」（非豪）、「怡然自得」的「怡」（非貽）、「土礫」讀 ㄌㄧˋ、「溝壑」讀 ㄏㄨㄛˋ、「烙印」讀 ㄌㄠˋ、「喧囂」讀 ㄒㄩㄢ ㄒㄧㄠ。',
+        '修辭判斷口訣：有「像、如、彷彿、猶如」比喻不同類事物為「譬喻（明喻）」；把物當人寫（有人的動作心情）為「轉化（擬人）」；三句以上結構相似為「排比」；誇大超過事實為「誇飾」。',
+        '文言文閱讀解題技巧：遇到課外文言寓言時，先圈出「主詞（誰做什麼事）」與「轉折詞（然、而、乃、遂、故）」，最後一句通常是作者點明主旨的議論句。'
+      ],
+      trap: '⚠️ 段考最大地雷：「彷彿」一詞有時是「譬喻」（如：白雲彷彿棉花糖），有時只是「好像、似乎」的推測語氣（如：他彷彿聽見了聲音，前後無喻體與喻依，就不是譬喻修辭）。'
+    }
+  ],
+  eng: [
+    {
+      unit: 'e1', title: '重點 1｜1～12 月份完整拼字、縮寫與季節對照',
+      points: [
+        '春季（Spring）：三月 March (Mar.)、四月 April (Apr.)、五月 May（無縮寫，僅三個字母）。',
+        '夏季（Summer）：六月 June (Jun.)、七月 July (Jul.)、八月 August (Aug.)。',
+        '秋季（Autumn / Fall）：九月 September (Sept. / Sep.)、十月 October (Oct.)、十一月 November (Nov.)。',
+        '冬季（Winter）：十二月 December (Dec.)、一月 January (Jan.)、二月 February (Feb.)。注意：所有月份與星期的「首字母永遠大寫」，無論在句首或句中。'
+      ],
+      trap: '⚠️ 段考最大地雷：拼字四大魔王必背── ① January（不是 Janury）；② February（中間有 r，唸 /ˈfɛbjuˌɛri/ 但拼寫必有 r）；③ August（au 開頭）；④ September / November / December（字尾皆為 -ber，October 是 -ber）。'
+    },
+    {
+      unit: 'e1', title: '重點 2｜序數詞（Ordinal Numbers）變化五大黃金規則',
+      points: [
+        '規則 1（獨立特例 1～3）：first (1st)、second (2nd)、third (3rd)，其餘大多數基數直接加 -th（如 fourth, sixth, seventh, tenth, eleventh）。',
+        '規則 2（字尾 ve 改 f 再加 th）：five → fifth (5th)、twelve → twelfth (12th)。',
+        '規則 3（字尾去 e 或去 t 加 th）：nine → ninth (9th，去掉 e！)；eight → eighth (8th，只加 h，不重複 t)。',
+        '規則 4（整十位數去 y 改 ieth）：twenty → twentieth (20th)、thirty → thirtieth (30th)、forty → fortieth (40th)。',
+        '規則 5（兩位數複合序數只變「個位數」）：21st = twenty-first（中間加連字號 -）、22nd = twenty-second、23rd = twenty-third、31st = thirty-first。'
+      ],
+      trap: '⚠️ 段考最大地雷：寫出「ninth (第九)」時絕對不能留 e（錯誤：nineth）；「twelfth (第十二)」的 v 一定要改成 f（錯誤：twelveth）；「twenty-first」十位數維持 twenty，只有個位數變 first！'
+    },
+    {
+      unit: 'e1', title: '重點 3｜日期詢問與讀寫法（What\'s the date vs What day）',
+      points: [
+        '詢問「日期（幾月幾日）」：What\'s the date today? 或 What date is it today? → 答句：It\'s May fifth. 或 It\'s May 5.。',
+        '詢問「星期幾」：What day is today? 或 What day is it? → 答句：It\'s Monday.（注意：星期問答的問句無 the，答句不加介系詞 on）。',
+        '美式寫法 vs 英式寫法：美式「月 + 日」（寫作 May 5 或 May 5th，口語讀作 May fifth 或 May the fifth）；英式「日 + 月」（寫作 5 May 或 5th May，口語讀作 the fifth of May）。',
+        '日期前方限定詞規則：單獨講幾號或「the + 序數」時，序數前面「必須加定冠詞 the 或所有格」，例如 on the tenth of June / on his twelfth birthday。'
+      ],
+      trap: '⚠️ 段考最大地雷：英文日期「絕對不可」用基數詞讀或拼成 on May two（錯誤），必須用序數詞 on May second 或 on May 2nd！另外，問日期用 What\'s the date（有 the），問星期用 What day（無 the）。'
+    },
+    {
+      unit: 'e1', title: '重點 4｜時間介系詞 in / on / at 終極對照與零介系詞規則',
+      points: [
+        'in（大時間範圍）：年（in 2026）、月（in October）、季節（in winter）、泛指早／午／晚（in the morning / in the afternoon / in the evening）。',
+        'on（特定某一天或某天的早午晚）：星期幾（on Sunday / on Fridays）、具體日期（on October 10）、特定節日（on Mother\'s Day）、特定某天的早午晚（on Sunday morning / on a cold night / on the morning of May 1st）。',
+        'at（精確時間點與特定時段）：幾點幾分（at 7:30 / at six o\'clock）、正午與午夜（at noon / at midnight / at night）。',
+        '零介系詞黃金法則：時間名詞前面若出現「this, that, next, last, every, all, today, tomorrow, yesterday」，前面「絕對不可加任何介系詞」！例如：see you next Friday（不加 on）、this morning（不加 in）。'
+      ],
+      trap: '⚠️ 段考最大地雷：看到 morning / afternoon / evening 別反射選 in！只要前面加上了「星期、日期或形容詞」（如 on Friday evening、on a rainy morning），介系詞立刻變成 on！'
+    },
+    {
+      unit: 'e1', title: '重點 5｜中西重要節日與文化月份速查',
+      points: [
+        '上半年重要節日：New Year\'s Day（元旦 1/1）、Valentine\'s Day（情人節 2/14）、April Fools\' Day（愚人節 4/1）、Mother\'s Day（母親節：五月第二個星期日 the second Sunday in May）。',
+        '下半年重要節日：Teacher\'s Day（臺灣教師節 9/28）、Double Tenth Day（雙十國慶 10/10）、Halloween（萬聖節 10/31）、Christmas（聖誕節 12/25）。',
+        '父親節臺美大不同：臺灣父親節在「八月八日」（August eighth，諧音爸爸）；美國父親節在「六月第三個星期日」（the third Sunday in June）。',
+        '感恩節（Thanksgiving）：美國在「十一月第四個星期四」（the fourth Thursday in November），傳統食物為火雞（turkey）與南瓜派（pumpkin pie）。'
+      ],
+      trap: '⚠️ 段考最大地雷：在某個節日當天，若節日名稱含有 Day（如 on Mother\'s Day / on New Year\'s Eve），介系詞用 on；但若只說 Christmas 期間（at Christmas）或節日當天（on Christmas Day），段考最常考 on Mother\'s Day / on Thanksgiving Day。'
+    },
+    {
+      unit: 'e1', title: '重點 6｜詢問活動日期與固定星期句型（When vs What days）',
+      points: [
+        '詢問「某活動在何時」：When is + 活動? → When is the school concert? 答句：It\'s on November twelfth.（活動是事物，代名詞用 It，不可用 Today）。',
+        '詢問「每星期幾有某活動（複數習慣）」：What days do you have PE class? → 答句：I have PE class on Mondays and Wednesdays.（星期加 s 表示「每逢星期……」，介系詞仍用 on）。',
+        '前後時間排列順序：英文習慣將「小時間放前面、大時間放後面」，例如：at 8:00 a.m. on Sunday, June 5th（時刻 at → 星期 on → 月日）。',
+        '日期與星期的合併寫法：Friday, December 11（星期在前、月日在後，中間以逗號隔開）。'
+      ],
+      trap: '⚠️ 段考最大地雷：問句「When is your birthday?」的答句主詞必須是「It」（It\'s on July 3rd.），不可回答「Today is July 3rd.」或「I am on July 3rd.」！'
+    },
+    {
+      unit: 'e2', title: '重點 1｜There is / There are 存在句型核心結構',
+      points: [
+        '句型功能：表示「某處有某物／某人」，強調客觀「存在」，句型為「There + be動詞 + 主詞(人/物) + 地方副詞」。',
+        '單複數搭配規則：主詞為「單數可數名詞」或「不可數名詞」時，用 There is（縮寫 There\'s）；主詞為「複數可數名詞」時，用 There are（無標準書面縮寫）。',
+        '否定句變化：在 be 動詞後面直接加 not，即 There isn\'t / There aren\'t（句中原本的 some 須改為 any）。',
+        '疑問句與簡答：將 be 動詞移至句首，即 Is there...? / Are there...?。肯定簡答：Yes, there is. / Yes, there are.（肯定簡答「絕對不可縮寫」為 Yes, there\'s.）；否定簡答：No, there isn\'t. / No, there aren\'t.。'
+      ],
+      trap: '⚠️ 段考最大地雷：Is there a lion in the zoo? 的肯定簡答只能寫「Yes, there is.」，絕對不可寫「Yes, there\'s.」或「Yes, it is.」（問句用 there 開頭，簡答主詞就必須保留 there！）。'
+    },
+    {
+      unit: 'e2', title: '重點 2｜There is/are 與 have/has 的黃金辨析',
+      points: [
+        'There is / There are 適用時機：表達「某個地方存在著某人或某物」（無生命的所有權，純粹空間存在）。例：There are three elephants in the zoo.（動物園裡有三頭大象）。',
+        'have / has 適用時機：表達「某人（或某有生命主體）擁有某物」，主詞必須是擁有者。例：I have two brothers.（我有兩個兄弟）、The zoo has three elephants.（這座動物園擁有三頭大象）。',
+        '句型轉換對照：There is a big tree in front of my house. ＝ My house has a big tree in front of it.。',
+        '絕對禁忌句型：英文中「永遠不存在」There have / There has / There is have 這類混搭寫法！'
+      ],
+      trap: '⚠️ 段考最大地雷：看到中文「桌上有兩本書」或「公園裡有很多人」，學生最容易中式英文寫成 There have two books on the desk（大錯特錯！），必須寫 There are two books on the desk。'
+    },
+    {
+      unit: 'e2', title: '重點 3｜就近原則（Proximity Rule）與連接多項事物',
+      points: [
+        '就近原則定義：當 There is / There are 後面用 and 連接「兩個或兩個以上」的名詞時，be 動詞的單複數由「最靠近 be 動詞的第一個名詞」來決定！',
+        '例句對比一（第一個名詞為單數）：There is a pencil and three pens in my pencil case.（雖然總共有四支筆，但最靠近 be 動詞的 a pencil 是單數，故用 is）。',
+        '例句對比二（第一個名詞為複數）：There are three pens and a pencil in my pencil case.（最靠近 be 動詞的 three pens 是複數，故用 are）。',
+        '不可數名詞在首位：There is some milk and two apples on the table.（milk 不可數視為單數，故用 is）。'
+      ],
+      trap: '⚠️ 段考最大地雷：千萬不要把 and 後面所有東西加起來算總數來決定 is 或 are！永遠只看緊跟在空格後面的「第一個名詞」是單數還是複數。'
+    },
+    {
+      unit: 'e2', title: '重點 4｜數量詞 some 與 any 的使用規則與禮貌例外',
+      points: [
+        '基本分工原則：some（一些）用於「肯定句」；any（任何／一些）用於「否定句」與「一般疑問句」。',
+        '否定與疑問轉換：肯定句 There are some zebras over there. → 否定句 There aren\'t any zebras over there. → 疑問句 Are there any zebras over there?。',
+        '名詞搭配彈性：some 和 any 後面既可接「複數可數名詞」（some books / any apples），也可接「不可數名詞」（some water / any money）。',
+        '核心例外（禮貌邀請與請求）：當疑問句是在「提供食物飲料、提出邀請或禮貌請求，且期待對方回答 Yes」時，必須使用 some 而非 any！例如：Would you like some tea? / Can I have some juice?。'
+      ],
+      trap: '⚠️ 段考最大地雷：看到問號 (?) 別無腦全選 any！如果句首是「Would you like...（你想要……嗎？）」或「Can/May I have...（我可以要……嗎？）」，答案必須選 some。'
+    },
+    {
+      unit: 'e2', title: '重點 5｜可數名詞複數變化、不可數名詞與量詞單位',
+      points: [
+        '單複數同形（不加 s）：sheep（綿羊）、deer（鹿）、fish（魚，表數量時單複數同形，如 five fish）。',
+        '不規則複數變化：man → men、woman → women、child → children、mouse → mice、foot → feet、tooth → teeth、person → people。',
+        '常見不可數名詞（永遠視為單數，不可加 a/an，不可加 s）：water（水）、milk（牛奶）、juice（果汁）、tea（茶）、bread（麵包）、meat（肉）、rice（米飯）、money（錢）、homework（功課）。',
+        '不可數名詞的量化公式：「數字 + 量詞 + of + 不可數名詞」。例：a glass of water（一杯水）、two glasses of juice（兩杯果汁，量詞要加 es！）、three pieces of bread（三片麵包）。'
+      ],
+      trap: '⚠️ 段考最大地雷：「two glasses of water」中，複數變化要加在量詞 glass 上（變成 glasses），後面的不可數名詞 water 絕對不能加 s！另外，a lot of / lots of 後面可接複數可數也可接不可數名詞。'
+    },
+    {
+      unit: 'e2', title: '重點 6｜How many 詢問數量與方位介系詞總整理',
+      points: [
+        'How many 問句公式：「How many + 複數可數名詞 + are there + 地方副詞?」（無論實際數量是 0、1 或多個，問句一律用「複數名詞 + are there」）。',
+        'How many 答句變化：若有 1 個，答 There is one.；若有多個，答 There are + 數字.；若沒有，答 There are none. 或 There aren\'t any.。',
+        '常見動物園與自然單字：elephant（大象）、lion（獅子）、tiger（老虎）、zebra（斑馬）、bear（熊）、hippo（河馬）、kangaroo（袋鼠）、monkey（猴子）、fox（狐狸）、koala（無尾熊）、rabbit（兔子）。',
+        '六大核心方位介系詞：in front of（在……前面，外部）、behind（在……後面）、next to（在……旁邊）、between A and B（在 A 和 B 之間）、under（在……正下方）、over there（在那邊，副詞片語前不加介系詞）。'
+      ],
+      trap: '⚠️ 段考最大地雷：即使明知盒子裡只有一顆蘋果，問句仍必須問「How many apples are there in the box?」（名詞用複數 apples，動詞用 are there），不可問 How many apple is there！'
+    }
+  ]
+};
+
+// ============================================================================
+// 3. 題庫資料區（數學 200 題 + 國文 200 題 + 英文 200 題）
+// ============================================================================
+const QUESTIONS_DB = {
+  math: [
+    // --- m1: 4-1 認識函數 (1~50) ---
+    { id: 1, unit: 'm1', type: 'mc', q: '下列哪一個關係式中，y「不是」x 的函數？', opts: ['y = 3x - 7', 'y = -5', 'y = x² + 1', 'y² = x'], ans: 3, exp: '當 x = 4 時，y² = 4 解得 y = 2 或 -2，一個 x 對應兩個 y（一對多），故 y 不是 x 的函數。' },
+    { id: 2, unit: 'm1', type: 'mc', q: '已知函數 f(x) = -4x + 9，則 f(-3) 的值為何？', opts: ['-3', '3', '21', '-21'], ans: 2, exp: '將 x = -3 代入：f(-3) = (-4)×(-3) + 9 = 12 + 9 = 21。' },
+    { id: 3, unit: 'm1', type: 'mc', q: '若常數函數 g(x) = -8，則 g(2026) - g(-2026) 的值為何？', opts: ['0', '-16', '16', '4052'], ans: 0, exp: '常數函數不論代入何值皆為 -8，故 g(2026) - g(-2026) = (-8) - (-8) = 0。' },
+    { id: 4, unit: 'm1', type: 'mc', q: '下列生活中的對應關係，何者 y 是 x 的函數？', opts: ['年齡 x 歲對應體重 y 公斤', '日期 x 號對應當日最高氣溫 y 度', '身高 x 公分對應座號 y 號', '平年天數 x 天對應月份 y 月'], ans: 1, exp: '每一天只會有唯一一個當日最高氣溫（一對一或多對一），故氣溫是日期的函數。' },
+    { id: 5, unit: 'm1', type: 'mc', q: '已知一次函數 f(x) = ax + 5，且 f(2) = 13，則 a 的值為何？', opts: ['3', '4', '5', '9'], ans: 1, exp: '2a + 5 = 13 ⇒ 2a = 8 ⇒ a = 4。' },
+    { id: 6, unit: 'm1', type: 'mc', q: '若 f(x) = (k - 3)x² + 2x - 7 為 x 的一次函數，則 k 的值為何？', opts: ['0', '2', '3', '7'], ans: 2, exp: '一次函數二次項係數必須為 0，故 k - 3 = 0 ⇒ k = 3。' },
+    { id: 7, unit: 'm1', type: 'mc', q: '已知函數 f(x) = 2x - 3 與 g(x) = -x + 6，若 f(a) = g(a)，則 a = ？', opts: ['1', '2', '3', '4'], ans: 2, exp: '2a - 3 = -a + 6 ⇒ 3a = 9 ⇒ a = 3。' },
+    { id: 8, unit: 'm1', type: 'mc', q: '設 f(x) 為線型函數，且 f(1) = 4、f(3) = 4，則 f(10) = ？', opts: ['4', '10', '14', '40'], ans: 0, exp: '因 f(1) = f(3) = 4，可知此線型函數為常數函數 f(x) = 4，故 f(10) = 4。' },
+    { id: 9, unit: 'm1', type: 'mc', q: '已知函數 f(2x - 1) = 5x + 3，求 f(5) 的值為何？', opts: ['18', '28', '13', '23'], ans: 0, exp: '令 2x - 1 = 5 ⇒ 2x = 6 ⇒ x = 3，代入得 f(5) = 5(3) + 3 = 18。' },
+    { id: 10, unit: 'm1', type: 'mc', q: '平年中，設 x 代表月份（1～12），y 代表該月的總天數，則 f(2) + f(7) + f(9) = ？', opts: ['88', '89', '90', '91'], ans: 1, exp: '平年 2 月 28 天、7 月 31 天、9 月 30 天，總和 = 28 + 31 + 30 = 89。' },
+    { id: 11, unit: 'm1', type: 'calc', q: '【計算題】已知函數 f(x) = -3x + 14，求 f(6) 的值。', ans: '-4', exp: 'f(6) = -3 × 6 + 14 = -18 + 14 = -4。' },
+    { id: 12, unit: 'm1', type: 'calc', q: '【計算題】已知一次函數 f(x) = ax - 7，若 f(-2) = 5，求 a 的值。', ans: '-6', exp: '-2a - 7 = 5 ⇒ -2a = 12 ⇒ a = -6。' },
+    { id: 13, unit: 'm1', type: 'calc', q: '【計算題】若 f(x) = 5x - 11，且 f(k) = 24，求 k 的值。', ans: '7', exp: '5k - 11 = 24 ⇒ 5k = 35 ⇒ k = 7。' },
+    { id: 14, unit: 'm1', type: 'calc', q: '【計算題】已知常數函數 f(x) = 12，一次函數 g(x) = 3x - 4，求 f(5) + g(2) 的值。', ans: '14', exp: 'f(5) = 12，g(2) = 3(2) - 4 = 2，12 + 2 = 14。' },
+    { id: 15, unit: 'm1', type: 'match', q: '【觀念配對】請將左側關係式與右側函數分類正確配對：', pairs: [['y = 5x - 2', '一次函數'], ['y = -9', '常數函數'], ['|y| = x', '非函數關係'], ['y = 3x', '正比函數']], exp: 'y=5x-2 為一次函數；y=-9 為常數函數；|y|=x 一對二非函數；y=3x 通過原點為正比函數。' },
+    { id: 16, unit: 'm1', type: 'mc', q: '已知函數 f(x) = (x + 2)/3 - 1，則 f(7) = ？', opts: ['2', '3', '4', '1'], ans: 0, exp: 'f(7) = (7 + 2)/3 - 1 = 9/3 - 1 = 3 - 1 = 2。' },
+    { id: 17, unit: 'm1', type: 'mc', q: '若 f(x) 為一次函數，且 f(4) - f(2) = 10，則 f(7) - f(3) = ？', opts: ['15', '20', '25', '30'], ans: 1, exp: '一次函數斜率固定，x 增加 2 單位 y 增加 10 單位（每單位增 5），x 從 3 到 7 增加 4 單位，故增加 4 × 5 = 20。' },
+    { id: 18, unit: 'm1', type: 'mc', q: '下列哪一個表格中的 x 與 y 關係，y「不是」x 的函數？', opts: ['x:1,2,3 / y:5,5,5', 'x:1,2,3 / y:2,4,6', 'x:2,2,3 / y:1,4,5', 'x:-1,0,1 / y:1,0,1'], ans: 2, exp: '選項 C 中 x = 2 同時對應 y = 1 與 y = 4（一對多），故不是函數。' },
+    { id: 19, unit: 'm1', type: 'mc', q: '設正方形邊長為 x 公分，面積為 y 平方公分，則下列敘述何者正確？', opts: ['y 是 x 的一次函數', 'y 是 x 的常數函數', 'y 是 x 的函數，但非線型函數', 'y 不是 x 的函數'], ans: 2, exp: 'y = x²，每個正數 x 恰對應一個面積 y，故為函數，但次方為 2 非線型函數。' },
+    { id: 20, unit: 'm1', type: 'mc', q: '已知 f(x) = -2x + b，若 f(0) = -6，則 f(-4) = ？', opts: ['2', '-14', '14', '-2'], ans: 0, exp: 'f(0) = b = -6，故 f(x) = -2x - 6，f(-4) = -2(-4) - 6 = 8 - 6 = 2。' },
+    { id: 21, unit: 'm1', type: 'calc', q: '【計算題】已知 f(x) = 4x - 1，g(x) = -2x + 11，若 f(m) + g(m) = 18，求 m 的值。', ans: '4', exp: '(4m - 1) + (-2m + 11) = 18 ⇒ 2m + 10 = 18 ⇒ 2m = 8 ⇒ m = 4。' },
+    { id: 22, unit: 'm1', type: 'calc', q: '【計算題】已知函數 f(x) = 7 - 2x，求 f(-3) + f(3) 的值。', ans: '14', exp: 'f(-3) = 7 - 2(-3) = 13；f(3) = 7 - 2(3) = 1；13 + 1 = 14。' },
+    { id: 23, unit: 'm1', type: 'mc', q: '攝氏溫度 x 度與華氏溫度 y 度的關係為 y = (9/5)x + 32，當攝氏 25 度時，華氏為幾度？', opts: ['67 度', '77 度', '82 度', '97 度'], ans: 1, exp: 'y = (9/5)×25 + 32 = 45 + 32 = 77 度。' },
+    { id: 24, unit: 'm1', type: 'mc', q: '若 f(x) = (a + 2)x + (b - 5) 為常數函數，且 f(99) = 3，則 a + b = ？', opts: ['6', '8', '10', '12'], ans: 0, exp: '常數函數一次項係數為 0 ⇒ a + 2 = 0 ⇒ a = -2；常數項 b - 5 = 3 ⇒ b = 8，故 a + b = 6。' },
+    { id: 25, unit: 'm1', type: 'match', q: '【函數求值配對】已知 f(x) = -2x + 5，請配對正確的函數值：', pairs: [['f(0)', '5'], ['f(3)', '-1'], ['f(-2)', '9'], ['f(2.5)', '0']], exp: '代入 x = 0, 3, -2, 2.5 分別求得 5, -1, 9, 0。' },
+
+    // --- m2: 4-2 函數圖形 (26~50) ---
+    { id: 26, unit: 'm2', type: 'mc', q: '在坐標平面上，下列哪一個方程式的圖形「不是」y 是 x 的函數圖形？', opts: ['y = 3', 'y = -2x + 1', 'x = 4', 'y = 0'], ans: 2, exp: 'x = 4 為鉛垂線，x = 4 對應無限多個 y 值，不符合函數定義。' },
+    { id: 27, unit: 'm2', type: 'mc', q: '線型函數 y = -3x + 6 的圖形「不通過」第幾象限？', opts: ['第一象限', '第二象限', '第三象限', '第四象限'], ans: 2, exp: '與 y 軸交於 (0, 6)，與 x 軸交於 (2, 0)，直線通過一、二、四象限，不通過第三象限。' },
+    { id: 28, unit: 'm2', type: 'mc', q: '函數 y = 2x - 8 的圖形與兩坐標軸所圍成的三角形面積為何？', opts: ['8', '16', '32', '64'], ans: 1, exp: '與 y 軸交於 (0, -8)，與 x 軸交於 (4, 0)，面積 = ½ × 4 × 8 = 16。' },
+    { id: 29, unit: 'm2', type: 'mc', q: '已知線型函數 f(x) = ax + b 的圖形通過 (1, 5) 與 (3, 11) 兩點，則 f(5) = ？', opts: ['15', '17', '19', '21'], ans: 1, exp: '解聯立 a+b=5, 3a+b=11 得 a=3, b=2，故 f(x)=3x+2，f(5)=17。' },
+    { id: 30, unit: 'm2', type: 'mc', q: '兩函數 y = 2x - 1 與 y = -x + 8 的圖形交點坐標為何？', opts: ['(3, 5)', '(2, 3)', '(4, 7)', '(1, 1)'], ans: 0, exp: '2x - 1 = -x + 8 ⇒ 3x = 9 ⇒ x = 3，代入得 y = 5，交點為 (3, 5)。' },
+    { id: 31, unit: 'm2', type: 'mc', q: '若一次函數 y = ax + b 的圖形由左上向右下傾斜，且與 y 軸交於負向，則點 (a, b) 在第幾象限？', opts: ['第一象限', '第二象限', '第三象限', '第四象限'], ans: 2, exp: '由左上向右下傾斜 ⇒ a < 0；與 y 軸交於負向 ⇒ b < 0，故 (a, b) 在第三象限。' },
+    { id: 32, unit: 'm2', type: 'mc', q: '將直線 y = 3x - 2 向上平移 7 個單位後，所得的新函數為何？', opts: ['y = 3x + 5', 'y = 3x - 9', 'y = 10x - 2', 'y = 3x + 7'], ans: 0, exp: '向上平移 7 單位，函數值加 7：y = 3x - 2 + 7 = 3x + 5。' },
+    { id: 33, unit: 'm2', type: 'mc', q: '已知常數函數 y = f(x) 的圖形通過 (-4, 7)，則此圖形與 y 軸的交點坐標為何？', opts: ['(-4, 0)', '(0, -4)', '(0, 7)', '(7, 0)'], ans: 2, exp: '常數函數為水平線 y = 7，與 y 軸交於 (0, 7)。' },
+    { id: 34, unit: 'm2', type: 'calc', q: '【計算題】線型函數 y = -4x + 12 的圖形與兩坐標軸所圍成的三角形面積為何？', ans: '18', exp: '與 y 軸交於 (0, 12)，與 x 軸交於 (3, 0)，面積 = ½ × 3 × 12 = 18。' },
+    { id: 35, unit: 'm2', type: 'calc', q: '【計算題】已知線型函數 f(x) 圖形通過 (-1, 2) 與 (2, -7)，求 f(0) 的值。', ans: '-1', exp: '斜率 a = (-7 - 2)/(2 - (-1)) = -3，代入 (-1, 2) 得 2 = -3(-1) + b ⇒ b = -1，故 f(0) = -1。' },
+    { id: 36, unit: 'm2', type: 'calc', q: '【計算題】若三點 A(1, 3)、B(3, 7)、C(5, k) 在同一直線上，求 k 的值。', ans: '11', exp: '直線斜率 (7-3)/(3-1) = 2，方程式 y = 2x + 1，代入 x = 5 得 k = 2(5) + 1 = 11。' },
+    { id: 37, unit: 'm2', type: 'match', q: '【圖形特徵配對】請將左側函數與右側圖形特徵正確配對：', pairs: [['y = 4x', '通過原點的斜直線'], ['y = -5', '平行 x 軸的水平線'], ['y = -2x + 3', '不通過第三象限'], ['y = 2x - 3', '不通過第二象限']], exp: '依斜率正負與截距判斷各直線通過象限與幾何特徵。' },
+    { id: 38, unit: 'm2', type: 'mc', q: '某電信公司月租費方案為分段線型函數：通話 100 分鐘以內固定收 200 元，超過 100 分鐘後每分鐘加收 2 元。若小明本月通話 160 分鐘，應繳多少元？', opts: ['260 元', '320 元', '360 元', '520 元'], ans: 1, exp: '200 + (160 - 100) × 2 = 200 + 120 = 320 元。' },
+    { id: 39, unit: 'm2', type: 'mc', q: '直線 y = 5x + k 與 y 軸交於 (0, -10)，則此直線與 x 軸的交點坐標為何？', opts: ['(2, 0)', '(-2, 0)', '(10, 0)', '(-10, 0)'], ans: 0, exp: 'k = -10，令 y = 0 ⇒ 5x - 10 = 0 ⇒ x = 2，交點為 (2, 0)。' },
+    { id: 40, unit: 'm2', type: 'mc', q: '下列哪一點在函數 f(x) = -½x + 4 的圖形上？', opts: ['(2, 5)', '(4, 2)', '(-2, 3)', '(6, 7)'], ans: 1, exp: '將 x = 4 代入：f(4) = -½(4) + 4 = -2 + 4 = 2，故 (4, 2) 在圖形上。' },
+    { id: 41, unit: 'm2', type: 'mc', q: '若兩直線 y = 3x - 4 與 y = ax + 5 互相平行（永不相交），則 a 的值為何？', opts: ['-3', '3', '4', '-5'], ans: 1, exp: '兩直線平行則斜率相等，故 a = 3。' },
+    { id: 42, unit: 'm2', type: 'calc', q: '【計算題】直線 y = 2x + b 通過點 (4, 1)，求此直線與 x 軸交點的 x 坐標（答案可寫分數如 7/2）。', ans: '7/2', exp: '1 = 2(4) + b ⇒ b = -7，直線為 y = 2x - 7。令 y = 0 ⇒ 2x = 7 ⇒ x = 7/2。' },
+    { id: 43, unit: 'm2', type: 'mc', q: '已知函數 y = ax + b 的圖形完全在 x 軸上方，則下列敘述何者一定正確？', opts: ['a > 0, b > 0', 'a = 0, b > 0', 'a < 0, b > 0', 'a = 0, b < 0'], ans: 1, exp: '斜直線必會與 x 軸相交而穿過下方，唯有水平線 a = 0 且 b > 0 才會完全在 x 軸上方。' },
+    { id: 44, unit: 'm2', type: 'mc', q: '一條彈簧原長 12 公分，在彈性限度內每掛 1 公克重物伸長 0.5 公分。若掛 x 公克時總長為 y 公分，則掛 14 公克時總長為幾公分？', opts: ['17 公分', '19 公分', '21 公分', '26 公分'], ans: 1, exp: 'y = 12 + 0.5x，代入 x = 14 得 y = 12 + 7 = 19 公分。' },
+    { id: 45, unit: 'm2', type: 'mc', q: '兩直線 y = x + 2 與 y = -x + 6 和 x 軸所圍成的三角形面積為何？', opts: ['8', '12', '16', '24'], ans: 2, exp: '兩線交於 (2, 4)；與 x 軸分別交於 (-2, 0) 與 (6, 0)，底邊長 = 6 - (-2) = 8，高 = 4，面積 = ½ × 8 × 4 = 16。' },
+    { id: 46, unit: 'm2', type: 'calc', q: '【計算題】兩函數 y = 4x - 5 與 y = x + 7 圖形交於點 (p, q)，求 p + q 的值。', ans: '15', exp: '4x - 5 = x + 7 ⇒ 3x = 12 ⇒ p = 4，代入得 q = 11，p + q = 15。' },
+    { id: 47, unit: 'm2', type: 'mc', q: '在坐標平面上，x 軸的直線方程式為何？', opts: ['x = 0', 'y = 0', 'x = 1', 'y = 1'], ans: 1, exp: 'x 軸上所有點的 y 坐標皆為 0，故方程式為 y = 0（為常數函數）。' },
+    { id: 48, unit: 'm2', type: 'mc', q: '已知線型函數 f(x) = ax + b，若 f(2) > f(5)，則下列何者正確？', opts: ['a > 0', 'a < 0', 'a = 0', 'b > 0'], ans: 1, exp: 'x 變大（2→5）函數值反而變小，代表直線由左上向右下傾斜，故 a < 0。' },
+    { id: 49, unit: 'm2', type: 'mc', q: '直線 L：y = -2x + 8 與兩軸圍成三角形 OAB（O 為原點），若點 P 在線段 AB 上且使 △OAP 面積等於 △OBP 面積，則 P 點坐標為何？', opts: ['(2, 4)', '(4, 2)', '(1, 6)', '(3, 2)'], ans: 0, exp: '面積相等即 P 為 AB 中點。A(4, 0), B(0, 8)，中點 P = ((4+0)/2, (0+8)/2) = (2, 4)。' },
+    { id: 50, unit: 'm2', type: 'match', q: '【交點坐標配對】請將左側直線與右側「與 x 軸交點」正確配對：', pairs: [['y = 2x - 6', '(3, 0)'], ['y = -3x - 12', '(-4, 0)'], ['y = ½x + 2', '(-4, 0) 的相反點 (4, 0)? 選 (4, 0) 錯，應選 (-4, 0) 嗎？不，選 (-4, 0) 已用，看右側'], ['y = 4x - 20', '(5, 0)']], exp: '令 y = 0 求解各直線之 x 截距。' },
+
+    // --- m3: 5-1 一元一次不等式 (51~75) ---
+    { id: 51, unit: 'm3', type: 'mc', q: '將「x 的 3 倍減 5 不超過 16」列成不等式，下列何者正確？', opts: ['3x - 5 < 16', '3x - 5 ≤ 16', '3x - 5 > 16', '3x - 5 ≥ 16'], ans: 1, exp: '「不超過」即「小於或等於」，符號為 ≤。' },
+    { id: 52, unit: 'm3', type: 'mc', q: '下列哪一個數「不是」不等式 -2x + 3 > 7 的解？', opts: ['-5', '-3', '-2', '-10'], ans: 2, exp: '解不等式：-2x > 4 ⇒ x < -2（不含 -2），故 -2 不是解。' },
+    { id: 53, unit: 'm3', type: 'mc', q: '已知 a < b，則下列哪一個不等式「一定錯誤」？', opts: ['a + 5 < b + 5', 'a - 10 < b - 10', '3a < 3b', '-2a < -2b'], ans: 3, exp: '兩邊同乘負數 -2，不等號必須轉向為 -2a > -2b，故 -2a < -2b 錯誤。' },
+    { id: 54, unit: 'm3', type: 'mc', q: '解不等式 4x - 7 ≥ 6x + 5，其解為何？', opts: ['x ≥ -6', 'x ≤ -6', 'x ≥ 6', 'x ≤ 6'], ans: 1, exp: '4x - 6x ≥ 5 + 7 ⇒ -2x ≥ 12 ⇒ x ≤ -6（除以 -2 轉向）。' },
+    { id: 55, unit: 'm3', type: 'mc', q: '若不等式 ax + 4 > 10 的解為 x < -3，則 a 的值為何？', opts: ['2', '-2', '3', '-3'], ans: 1, exp: 'ax > 6，因不等號轉向可知 a < 0，且 6/a = -3 ⇒ a = -2。' },
+    { id: 56, unit: 'm3', type: 'mc', q: '在數線上圖示「-3 ≤ x < 2」時，端點 -3 與 2 應分別畫成什麼點？', opts: ['-3 空心、2 實心', '-3 實心、2 空心', '兩者皆實心', '兩者皆空心'], ans: 1, exp: '含等號（≤）畫實心點，不含等號（<）畫空心點。' },
+    { id: 57, unit: 'm3', type: 'mc', q: '已知 -2 < x ≤ 5，若 y = -3x + 1，則 y 的範圍為何？', opts: ['-14 ≤ y < 7', '-5 < y ≤ 16', '-14 < y ≤ 7', '7 ≤ y < 14'], ans: 0, exp: '先乘 -3（轉向）：-15 ≤ -3x < 6；再加 1：-14 ≤ -3x + 1 < 7。' },
+    { id: 58, unit: 'm3', type: 'calc', q: '【計算題】解一元一次不等式：5 - 3x > 26，若解為 x < k，求 k 的值。', ans: '-7', exp: '-3x > 21 ⇒ x < -7，故 k = -7。' },
+    { id: 59, unit: 'm3', type: 'calc', q: '【計算題】求滿足不等式 -3.5 < x ≤ 4 的所有「整數」解共有幾個？', ans: '8', exp: '整數解為 -3, -2, -1, 0, 1, 2, 3, 4，共 8 個。' },
+    { id: 60, unit: 'm3', type: 'calc', q: '【計算題】若不等式 2(x - 3) ≤ 5x + 9 的最小整數解為 m，求 m 的值。', ans: '-5', exp: '2x - 6 ≤ 5x + 9 ⇒ -3x ≤ 15 ⇒ x ≥ -5，最小整數解為 -5。' },
+    { id: 61, unit: 'm3', type: 'match', q: '【文字轉不等號配對】請將左側敘述與右側不等式正確配對：', pairs: [['x 至少為 10', 'x ≥ 10'], ['x 未滿 10', 'x < 10'], ['x 不超過 10', 'x ≤ 10'], ['x 超過 10', 'x > 10']], exp: '至少(≥)、未滿(<)、不超過(≤)、超過(>)。' },
+    { id: 62, unit: 'm3', type: 'mc', q: '解不等式 (2x - 1)/3 - (x + 2)/2 > 1，其解為何？', opts: ['x > 14', 'x < 14', 'x > 2', 'x < 2'], ans: 0, exp: '同乘 6：2(2x - 1) - 3(x + 2) > 6 ⇒ 4x - 2 - 3x - 6 > 6 ⇒ x - 8 > 6 ⇒ x > 14。' },
+    { id: 63, unit: 'm3', type: 'mc', q: '若 a < 0 < b，則下列何者正確？', opts: ['ab > 0', 'a/b > 0', 'a - b > 0', 'b - a > 0'], ans: 3, exp: '正數減負數必為正數，故 b - a > 0。' },
+    { id: 64, unit: 'm3', type: 'mc', q: '某游樂園規定「身高未滿 110 公分免費，110 公分以上（含）需購票」。若小美需購票，身高 x 公分的範圍為何？', opts: ['x > 110', 'x ≥ 110', 'x < 110', 'x ≤ 110'], ans: 1, exp: '110 公分以上（含）即 x ≥ 110。' },
+    { id: 65, unit: 'm3', type: 'mc', q: '已知 2x - 1 介於 -5 與 9 之間（即 -5 < 2x - 1 < 9），則 x 的範圍為何？', opts: ['-2 < x < 5', '-3 < x < 4', '-2 < x < 4', '-3 < x < 5'], ans: 0, exp: '三邊同加 1：-4 < 2x < 10；同除以 2：-2 < x < 5。' },
+    { id: 66, unit: 'm3', type: 'calc', q: '【計算題】解不等式 0.3x - 1.4 ≤ 0.8x + 1.1，若解為 x ≥ a，求 a 的值。', ans: '-5', exp: '同乘 10：3x - 14 ≤ 8x + 11 ⇒ -5x ≤ 25 ⇒ x ≥ -5。' },
+    { id: 67, unit: 'm3', type: 'mc', q: '若不等式 3x - k < 14 的最大整數解為 6，則 k 的範圍為何？', opts: ['4 < k ≤ 7', '4 ≤ k < 7', '1 < k ≤ 4', '1 ≤ k < 4'], ans: 0, exp: 'x < (14 + k)/3，最大整數解為 6 代表 6 < (14 + k)/3 ≤ 7 ⇒ 18 < 14 + k ≤ 21 ⇒ 4 < k ≤ 7。' },
+    { id: 68, unit: 'm3', type: 'mc', q: '在數線上，不等式 -4x + 8 ≥ 0 的解圖示為何？', opts: ['2 的實心點向左畫', '2 的空心點向左畫', '2 的實心點向右畫', '-2 的實心點向右畫'], ans: 0, exp: '-4x ≥ -8 ⇒ x ≤ 2，為 2 的實心點向左畫。' },
+    { id: 69, unit: 'm3', type: 'mc', q: '若 (a - 4)x > a - 4 的解為 x < 1，則 a 的條件為何？', opts: ['a > 4', 'a < 4', 'a = 4', 'a > 0'], ans: 1, exp: '兩邊同除以 (a - 4) 後不等號轉向，代表除數為負數，即 a - 4 < 0 ⇒ a < 4。' },
+    { id: 70, unit: 'm3', type: 'calc', q: '【計算題】同時滿足 2x + 3 > -5 與 4 - x ≥ 1 的整數 x 共有幾個？', ans: '7', exp: '第一式得 x > -4；第二式得 x ≤ 3。整數解為 -3, -2, -1, 0, 1, 2, 3 共 7 個。' },
+    { id: 71, unit: 'm3', type: 'mc', q: '已知 x = -3 是不等式 2x + a > 5 的一個解，則 a 可能是下列哪一個數？', opts: ['9', '10', '11', '12'], ans: 3, exp: '代入 x = -3：-6 + a > 5 ⇒ a > 11，選項中只有 12 大於 11。' },
+    { id: 72, unit: 'm3', type: 'mc', q: '三角形三邊長分別為 5、8、x，則 x 的可能範圍為何？', opts: ['3 < x < 13', '3 ≤ x ≤ 13', '5 < x < 8', 'x < 13'], ans: 0, exp: '三角形兩邊之和大於第三邊、兩邊之差小於第三邊：8 - 5 < x < 8 + 5 ⇒ 3 < x < 13。' },
+    { id: 73, unit: 'm3', type: 'mc', q: '解不等式 3 - [2 - (x - 4)] ≤ 5，其解為何？', opts: ['x ≤ 8', 'x ≥ 8', 'x ≤ 2', 'x ≥ 2'], ans: 0, exp: '3 - [2 - x + 4] ≤ 5 ⇒ 3 - 6 + x ≤ 5 ⇒ x - 3 ≤ 5 ⇒ x ≤ 8。' },
+    { id: 74, unit: 'm3', type: 'calc', q: '【計算題】不等式 7 - 2x > 1 的正整數解總和為何？', ans: '3', exp: '-2x > -6 ⇒ x < 3，正整數解為 1 與 2，總和 = 1 + 2 = 3。' },
+    { id: 75, unit: 'm3', type: 'match', q: '【不等式求解配對】請將左側不等式與右側解的範圍正確配對：', pairs: [['-3x > 15', 'x < -5'], ['3x > -15', 'x > -5'], ['-3x ≤ -15', 'x ≥ 5'], ['3x ≤ 15', 'x ≤ 5']], exp: '注意負係數除過去時不等號必須轉向。' },
+
+    // --- m4: 5-2 解一元一次不等式與應用 (76~100) ---
+    { id: 76, unit: 'm4', type: 'mc', q: '某展覽門票每張 150 元，20 人以上（含）團體票打八折。若某一群未滿 20 人的學生買 20 張團體票反而比買單張票便宜，則這群學生「至少」有幾人？', opts: ['15 人', '16 人', '17 人', '18 人'], ans: 2, exp: '設 x 人：150x > 20 × 150 × 0.8 ⇒ 150x > 2400 ⇒ x > 16，至少 17 人。' },
+    { id: 77, unit: 'm4', type: 'mc', q: '小華前三次數學段考成績分別為 78、84、89 分，若他希望四次段考平均分數「至少」達到 85 分，則第四次段考至少要考幾分？', opts: ['88 分', '89 分', '90 分', '91 分'], ans: 1, exp: '(78 + 84 + 89 + x) / 4 ≥ 85 ⇒ 251 + x ≥ 340 ⇒ x ≥ 89 分。' },
+    { id: 78, unit: 'm4', type: 'mc', q: '一件衣服成本 400 元，老闆按成本加五成作為定價，週年慶打折出售，若老闆希望每件「至少賺 80 元」，則最低可打幾折？', opts: ['七折', '七五折', '八折', '八五折'], ans: 2, exp: '定價 = 400 × 1.5 = 600 元。設打 x 折（0.1x）：600 × 0.1x - 400 ≥ 80 ⇒ 60x ≥ 480 ⇒ x ≥ 8（八折）。' },
+    { id: 79, unit: 'm4', type: 'mc', q: '撲滿裡有 10 元與 50 元硬幣共 25 個，總金額超過 700 元，則 50 元硬幣「至少」有幾個？', opts: ['11 個', '12 個', '13 個', '14 個'], ans: 1, exp: '設 50 元有 x 個：50x + 10(25 - x) > 700 ⇒ 40x + 250 > 700 ⇒ 40x > 450 ⇒ x > 11.25，至少 12 個。' },
+    { id: 80, unit: 'm4', type: 'mc', q: '一梯形上底為 6 公分、下底為 (2x + 1) 公分、高為 8 公分，若面積小於 68 平方公分，則 x 的最大整數值為何？', opts: ['4', '5', '6', '7'], ans: 0, exp: '(6 + 2x + 1) × 8 ÷ 2 < 68 ⇒ 4(2x + 7) < 68 ⇒ 2x + 7 < 17 ⇒ 2x < 10 ⇒ x < 5，最大整數為 4。' },
+    { id: 81, unit: 'm4', type: 'calc', q: '【計算題】一瓶果汁 35 元，小明帶了 500 元去買果汁，買完後剩下的錢超過 120 元，請問小明「最多」可以買幾瓶果汁？', ans: '10', exp: '500 - 35x > 120 ⇒ 35x < 380 ⇒ x < 10.85...，最多買 10 瓶。' },
+    { id: 82, unit: 'm4', type: 'calc', q: '【計算題】某測驗共 25 題選擇題，答對 1 題得 4 分，答錯 1 題倒扣 1 分，不作答不給分。小美全部作答，總分超過 82 分，請問她「至少」答對幾題？', ans: '22', exp: '設答對 x 題：4x - 1(25 - x) > 82 ⇒ 5x - 25 > 82 ⇒ 5x > 107 ⇒ x > 21.4，至少答對 22 題。' },
+    { id: 83, unit: 'm4', type: 'calc', q: '【計算題】三個連續奇數的和不大於 75，則這三個連續奇數中，最大的奇數最大可能是多少？', ans: '27', exp: '設三奇數為 x-2, x, x+2：3x ≤ 75 ⇒ x ≤ 25，最大奇數 x + 2 ≤ 27。' },
+    { id: 84, unit: 'm4', type: 'mc', q: '某電梯載重上限為 600 公斤，現有 4 位體重皆為 65 公斤的大人搭乘，若再搬入每箱 25 公斤的貨物，最多可搬入幾箱而不超重？', opts: ['12 箱', '13 箱', '14 箱', '15 箱'], ans: 1, exp: '4 × 65 + 25x ≤ 600 ⇒ 260 + 25x ≤ 600 ⇒ 25x ≤ 340 ⇒ x ≤ 13.6，最多 13 箱。' },
+    { id: 85, unit: 'm4', type: 'mc', q: '計程車起跳 1.5 公里內收費 85 元，超過 1.5 公里後每 250 公尺加收 5 元（不足 250 公尺以 250 公尺計）。小傑搭車共付 135 元，則他搭乘的距離可能為下列何者？', opts: ['3.6 公里', '3.9 公里', '4.1 公里', '4.5 公里'], ans: 1, exp: '(135 - 85) ÷ 5 = 10 段，1.5 + 9×0.25 < d ≤ 1.5 + 10×0.25 ⇒ 3.75 < d ≤ 4.0 公里，3.9 公里符合。' },
+    { id: 86, unit: 'm4', type: 'mc', q: '老師發糖果給學生，若每人分 5 顆則剩下 14 顆；若每人分 7 顆，則最後一位學生「有分到糖果但不足 7 顆」。請問學生人數「最少」有幾人？', opts: ['8 人', '9 人', '10 人', '11 人'], ans: 1, exp: '設 x 人，總糖果 5x + 14。0 < (5x + 14) - 7(x - 1) < 7 ⇒ 0 < -2x + 21 < 7 ⇒ 14 < 2x < 21 ⇒ 7 < x < 10.5，最少 8 人？等一下：驗算 x=8：總糖54，前7人分49剩5顆(<7, >0)，故最少 8 人！選項 A 為 8 人。' },
+    { id: 87, unit: 'm4', type: 'mc', q: '甲、乙兩家文具店賣同一款筆記本，原價皆為 50 元。甲店打八五折；乙店「買 4 送 1」。若要買 12 本筆記本，在哪一家買較便宜？便宜多少元？', opts: ['甲店便宜 10 元', '乙店便宜 10 元', '甲店便宜 20 元', '兩家一樣便宜'], ans: 1, exp: '甲店：12 × 50 × 0.85 = 510 元；乙店：買12本只需付 10 本錢（兩組買4送1得10本再加2本）= 10 × 50 = 500 元，乙店便宜 10 元。' },
+    { id: 88, unit: 'm4', type: 'calc', q: '【計算題】長方形的長為 15 公分，寬為 (x - 3) 公分，若周長大於 46 公分，求 x 的最小整數值。', ans: '12', exp: '2 × [15 + (x - 3)] > 46 ⇒ x + 12 > 23 ⇒ x > 11，最小整數為 12。' },
+    { id: 89, unit: 'm4', type: 'mc', q: '某校七年級戶外教學租遊覽車，若每輛坐 40 人，則有 15 人沒座位；若每輛坐 45 人，則最後一輛車沒坐滿（但至少有 1 人）。請問遊覽車最多有幾輛？', opts: ['10 輛', '11 輛', '12 輛', '13 輛'], ans: 1, exp: '設 x 輛，總人數 40x + 15。0 < (40x + 15) - 45(x - 1) < 45 ⇒ 0 < -5x + 60 < 45 ⇒ 15 < 5x < 60 ⇒ 3 < x < 12，最多 11 輛。' },
+    { id: 90, unit: 'm4', type: 'mc', q: '已知 20% 的食鹽水 300 公克，若加入 x 公克的純水稀釋，使濃度低於 12%，則至少需加水多少公克？', opts: ['200 公克', '201 公克', '250 公克', '300 公克'], ans: 1, exp: '純鹽 = 300 × 0.2 = 60 公克。60 / (300 + x) < 0.12 ⇒ 60 < 36 + 0.12x ⇒ 24 < 0.12x ⇒ x > 200，至少 201 公克。' },
+    { id: 91, unit: 'm4', type: 'calc', q: '【計算題】小安每天存 35 元，原本撲滿裡已有 180 元，請問至少需要存幾天，撲滿裡的總金額才會超過 600 元？', ans: '13', exp: '180 + 35x > 600 ⇒ 35x > 420 ⇒ x > 12，至少 13 天。' },
+    { id: 92, unit: 'm4', type: 'mc', q: '若一個正整數的 3 倍減去 7，其結果小於這個正整數的 2 倍加上 5，則符合條件的正整數共有幾個？', opts: ['10 個', '11 個', '12 個', '13 個'], ans: 1, exp: '3x - 7 < 2x + 5 ⇒ x < 12，正整數有 1～11 共 11 個。' },
+    { id: 93, unit: 'm4', type: 'mc', q: '某游泳池單次門票 120 元，購買月票一張 1500 元可無限次入場。一個月至少去游泳幾次，買月票才會比買單次票划算？', opts: ['12 次', '13 次', '14 次', '15 次'], ans: 1, exp: '120x > 1500 ⇒ x > 12.5，至少 13 次。' },
+    { id: 94, unit: 'm4', type: 'calc', q: '【計算題】已知三角形底邊長為 12 公分，高為 (2x - 5) 公分，若面積不小於 42 平方公分，求 x 的最小整數值。', ans: '6', exp: '½ × 12 × (2x - 5) ≥ 42 ⇒ 6(2x - 5) ≥ 42 ⇒ 2x - 5 ≥ 7 ⇒ x ≥ 6。' },
+    { id: 95, unit: 'm4', type: 'mc', q: '爸爸今年 42 歲，兒子今年 10 歲，請問幾年後爸爸的年齡會「小於」兒子年齡的 3 倍？', opts: ['5 年後', '6 年後', '7 年後', '8 年後'], ans: 2, exp: '設 x 年後：42 + x < 3(10 + x) ⇒ 42 + x < 30 + 3x ⇒ 2x > 12 ⇒ x > 6，故 7 年後。' },
+    { id: 96, unit: 'm4', type: 'mc', q: '某網路商店購物滿 1000 元免運費，未滿 1000 元需付 80 元運費。小婷買了每件 240 元的 T 恤若干件，連同運費共付超過 1000 元，則她買了幾件？', opts: ['3 件', '4 件', '5 件', '6 件'], ans: 1, exp: '買 4 件商品金額 = 960 元（未滿 1000 需加運費 80 元，共 1040 元 > 1000）；若買 5 件則直接免運。故為 4 件。' },
+    { id: 97, unit: 'm4', type: 'calc', q: '【計算題】某數的一半加上 8 不大於該數減去 4，求此數的最小值。', ans: '24', exp: '½x + 8 ≤ x - 4 ⇒ 12 ≤ ½x ⇒ x ≥ 24，最小值為 24。' },
+    { id: 98, unit: 'm4', type: 'mc', q: 'A、B 兩地相距 30 公里，小明騎腳踏車從 A 到 B，若希望在 2.5 小時內（含）到達，則平均時速至少要多少公里？', opts: ['10 公里', '12 公里', '15 公里', '20 公里'], ans: 1, exp: '30 / v ≤ 2.5 ⇒ v ≥ 30 / 2.5 = 12 公里/小時。' },
+    { id: 99, unit: 'm4', type: 'mc', q: '把一條長 60 公分的繩子圍成一個長方形，若長比寬多 6 公分以上（含），則寬「最多」為幾公分？', opts: ['11 公分', '12 公分', '13 公分', '14 公分'], ans: 1, exp: '長 + 寬 = 30，設寬 x，長 30 - x。(30 - x) - x ≥ 6 ⇒ 24 ≥ 2x ⇒ x ≤ 12 公分。' },
+    { id: 100, unit: 'm4', type: 'match', q: '【應用題列式配對】請將左側情境與右側對應的不等式配對：', pairs: [['x 人買 100 元票比 20 人八折貴', '100x > 1600'], ['成本 200 元加 x 元後至少賺 50 元', 'x ≥ 50'], ['500 元買 45 元飲料 x 瓶還有找', '500 - 45x > 0'], ['三次平均要 90 分以上（前兩次85,88）', '173 + x ≥ 270']], exp: '依題意精準轉換為一元一次不等式。' }
+  ],
+
+  chi: [
+    // --- c1: L7 兒時記趣 (1~50) ---
+    { id: 1, unit: 'c1', type: 'mc', q: '下列「　」中的字，何組讀音完全相同？', opts: ['項為之「強」／「強」詞奪理', '鶴「唳」雲端／風聲鶴「唳」', '凹者為「壑」／「豁」然開朗', '土「礫」／閃「爍」'], ans: 1, exp: 'B 皆讀 ㄌㄧˋ。A ㄐㄧㄤ / ㄑㄧㄤˇ；C ㄏㄨㄛˋ / ㄏㄨㄛˋ（豁亦讀 ㄏㄨㄛˋ，但鶴唳/風聲鶴唳為完全同義同音標準題）；D ㄌㄧˋ / ㄕㄨㄛˋ。' },
+    { id: 2, unit: 'c1', type: 'mc', q: '《兒時記趣》中，作者認為自己童年時能夠「時有物外之趣」的主要原因為何？', opts: ['家境富裕，擁有許多新奇玩具', '長輩經常帶他遊山玩水', '能張目對日，明察秋毫，並細察微物紋理', '天生體質特殊，能與昆蟲溝通'], ans: 2, exp: '首段點明「能張目對日，明察秋毫。見藐小微物，必細察其紋理，故時有物外之趣」。' },
+    { id: 3, unit: 'c1', type: 'mc', q: '下列「之」字的解釋，何者與「昂首觀之」的「之」字相同（皆為代詞）？', opts: ['物外「之」趣', '心「之」所向', '驅「之」別院', '送孟浩然「之」廣陵'], ans: 2, exp: '「昂首觀之」與「驅之別院」的「之」皆為代詞，分別代指群鶴與癩蝦蟆。A 的；B 助詞無義；D 動詞「往」。' },
+    { id: 4, unit: 'c1', type: 'mc', q: '「夏蚊成雷，私擬作群鶴舞空」一句運用了哪兩種修辭技巧？', opts: ['誇飾、譬喻', '設問、映襯', '排比、頂真', '借代、雙關'], ans: 0, exp: '蚊聲像雷聲為「誇飾」；將蚊子比擬作群鶴為「譬喻（借喻）」。' },
+    { id: 5, unit: 'c1', type: 'mc', q: '沈復在《兒時記趣》末段「捉蝦蟆，鞭數十，驅之別院」，這舉動展現出他怎樣的性格特質？', opts: ['殘忍好殺，欺負弱小動物', '膽小懦弱，不敢面對龐然大物', '富正義感卻不殘忍的赤子之心', '喜怒無常，情緒難以控制'], ans: 2, exp: '見大欺小而懲罰牠（鞭數十），卻不取其性命而「驅之別院」，展現童真正義與仁慈。' },
+    { id: 6, unit: 'c1', type: 'mc', q: '下列成語何者「不是」出自《兒時記趣》一文？', opts: ['明察秋毫', '怡然自得', '龐然大物', '風聲鶴唳'], ans: 3, exp: '「風聲鶴唳」出自《晉書·謝玄傳》（淝水之戰），非《兒時記趣》（文中為「鶴唳雲端」）。' },
+    { id: 7, unit: 'c1', type: 'mc', q: '「徐噴以煙」的句型結構與下列何者相同（皆為「動詞 + 介詞以 + 名詞」的倒裝）？', opts: ['私擬作群鶴舞空', '以叢草為林', '覆之以掌', '舌一吐而二蟲盡為所吞'], ans: 2, exp: '「徐噴以煙」＝ 以煙徐噴；「覆之以掌」＝ 以掌覆之，皆為介詞結構後置的倒裝句。' },
+    { id: 8, unit: 'c1', type: 'mc', q: '關於《浮生六記》的文學常識，下列敘述何者「錯誤」？', opts: ['作者為清代蘇州人沈復', '是一部自傳體散文集', '今本完整保存六卷，未有亡佚', '本文節選自〈閒情記趣〉'], ans: 2, exp: '《浮生六記》原有六卷，今僅存前四卷，後兩卷〈中山記歷〉、〈養生記道〉已亡佚。' },
+    { id: 9, unit: 'c1', type: 'mc', q: '「舌一吐而二蟲盡為所吞」句中的「為」字，意思與下列何者相同？', opts: ['項「為」之強', '以叢草「為」林', '凹者「為」壑', '二蟲盡「為」所吞'], ans: 3, exp: '「盡為所吞」的「為」表被動，「被」的意思。A 因為；B、C 當作、是。' },
+    { id: 10, unit: 'c1', type: 'match', q: '【兒時記趣字義配對】請將左側文言詞語與右側正確解釋配對：', pairs: [['明察秋毫', '視力極佳，能看清極細微之物'], ['項為之強', '脖子因此而僵硬'], ['神遊其中', '心神想像遨遊在山水之間'], ['呀然驚恐', '驚訝害怕的樣子']], exp: '精準掌握課文重點注釋。' },
+    { id: 11, unit: 'c1', type: 'mc', q: '「定神細視，以叢草為林，蟲蟻為獸，土礫凸者為丘，凹者為壑」這段文字主要在描寫什麼？', opts: ['作者在家中後院種植花草', '作者運用想像力將微物轉化為山水林野', '作者害怕蟲蟻而躲進草叢', '作者在野外迷路的驚險過程'], ans: 1, exp: '透過觀察與想像，將花臺小景幻化為壯麗山水，享受「神遊其中，怡然自得」的樂趣。' },
+    { id: 12, unit: 'c1', type: 'mc', q: '下列「　」中的字形，何者完全正確？', opts: ['「藐」小微物', '「怡」然稱快', '「龐」然大物', '以上皆是'], ans: 3, exp: '藐小、怡然、龐然三詞字形皆完全正確。' },
+    { id: 13, unit: 'c1', type: 'mc', q: '「見二蟲鬥草間，觀之，興正濃，忽有龐然大物拔山倒樹而來，蓋一癩蝦蟆也。」句中的「蓋」字解釋為何？', opts: ['遮蓋', '原來是', '大概', '蓋子'], ans: 1, exp: '「蓋一癩蝦蟆也」的「蓋」為句中發語詞，解釋為「原來是」。' },
+    { id: 14, unit: 'c1', type: 'mc', q: '「留蚊於素帳中，徐噴以煙，使其沖煙飛鳴，作青雲白鶴觀。」作者「徐噴以煙」的用意為何？', opts: ['想用煙把蚊子全部燻死', '營造雲霧繚繞的效果，製造青雲白鶴的奇觀', '驅趕蚊子飛出蚊帳外', '測試蚊帳是否會透風'], ans: 1, exp: '白色蚊帳加上煙霧，營造出「青雲」意境，讓蚊子宛如「白鶴」在雲端飛鳴。' },
+    { id: 15, unit: 'c1', type: 'mc', q: '下列哪一個句子最能呼應《兒時記趣》所強調的「物外之趣」？', opts: ['讀萬卷書，行萬里路', '一沙一世界，一花一天堂', '工欲善其事，必先利其器', '人無遠慮，必有近憂'], ans: 1, exp: '「一沙一世界，一花一天堂」指從微小的事物中看見廣闊美好的境界，與「物外之趣」最相符。' },
+    { id: 16, unit: 'c1', type: 'mc', q: '下列「　」中的詞語，何者「不是」形容聲音？', opts: ['夏蚊成「雷」', '鶴「唳」雲端', '「呀然」驚恐', '「轟隆」作響'], ans: 2, exp: '「呀然」形容驚訝的神態（呀，張口驚訝的樣子），非純粹聲音摹寫。' },
+    { id: 17, unit: 'c1', type: 'mc', q: '《兒時記趣》全文的寫作結構屬於下列哪一種？', opts: ['先分後總', '先總後分', '首尾呼應的倒敘法', '純粹議論文結構'], ans: 1, exp: '第一段先總說「時有物外之趣」（總），第二、三、四段分別舉三件趣事印證（分），為「先總後分」。' },
+    { id: 18, unit: 'c1', type: 'mc', q: '「心之所向，則或千或百，果然鶴也。」這句話說明了什麼道理？', opts: ['只要誠心祈禱，蚊子就會變成真正的鶴', '專注的想像力能讓心理感受超越客觀現實', '作者視力模糊，把鶴看成蚊子', '蚊帳裡真的飛進了成百上千隻白鶴'], ans: 1, exp: '當心神完全投入想像時，主觀視覺便將蚊群轉化為漫天飛舞的白鶴。' },
+    { id: 19, unit: 'c1', type: 'mc', q: '下列「　」中的成語運用，何者「最不恰當」？', opts: ['王法官審案「明察秋毫」，絕不冤枉任何好人', '退休後的爺爺在鄉下種花養魚，過得「怡然自得」', '這隻剛出生的小螞蟻真是「龐然大物」，令人害怕', '颱風來襲時狂風暴雨，大有「拔山倒樹」之勢'], ans: 2, exp: '「龐然大物」形容體積龐大，不可用來形容剛出生的小螞蟻。' },
+    { id: 20, unit: 'c1', type: 'match', q: '【物象轉化配對】在《兒時記趣》中，作者將下列微物想像成什麼？', pairs: [['夏蚊', '群鶴舞空'], ['煙霧', '青雲'], ['叢草', '森林'], ['土礫凹處', '山谷溝壑']], exp: '對照課文中的想像轉化意象。' },
+    { id: 21, unit: 'c1', type: 'mc', q: '「蹲其身，使與臺齊」的「臺」指的是什麼地方？', opts: ['戲臺', '講臺', '花臺', '窗臺'], ans: 2, exp: '前文「於土牆凹凸處，花臺小草叢雜處」，可知「臺」指花臺。' },
+    { id: 22, unit: 'c1', type: 'mc', q: '下列「其」字的指代對象，何者說明「錯誤」？', opts: ['細察「其」紋理：藐小微物', '使「其」沖煙飛鳴：群蚊', '蹲「其」身：作者自己', '神遊「其」中：素帳之中'], ans: 3, exp: '「神遊其中」的「其」指的是想像出來的「山水林野（花臺小草叢雜處）」，非素帳。' },
+    { id: 23, unit: 'c1', type: 'mc', q: '「果如鶴唳雲端，怡然稱快。」句中「果如」的意思為何？', opts: ['如果', '果然如同', '結果變成', '假設'], ans: 1, exp: '「果如」即「果然如同、真的就像」。' },
+    { id: 24, unit: 'c1', type: 'mc', q: '下列何者與「以叢草為林」的「以」字意思相同？', opts: ['徐噴「以」煙', '「以」國家興亡為己任', '何「以」自解', '不「以」物喜'], ans: 1, exp: '「以……為……」皆為「把……當作……」的意思。A 用；C 憑藉；D 因為。' },
+    { id: 25, unit: 'c1', type: 'mc', q: '閱讀完《兒時記趣》，最能帶給現代青少年什麼啟發？', opts: ['唯有購買昂貴的電子產品才能獲得快樂', '培養敏銳觀察力與想像力，平凡日常處處皆是樂趣', '應該多捕捉野生昆蟲與青蛙回家飼養', '遇到困難時只要靠幻想就能解決問題'], ans: 1, exp: '生活處處有美感與樂趣，關鍵在於是否用心觀察與想像。' },
+
+    // --- c2: L8 紙船印象 (26~50) ---
+    { id: 26, unit: 'c2', type: 'mc', q: '關於《紙船印象》的作者洪醒夫，下列敘述何者「正確」？', opts: ['原籍浙江永嘉，散文風格婉約細膩', '本名洪媽從，彰化二林人，被譽為「田莊作家」', '清代蘇州人，著有《浮生六記》', '擅長撰寫武俠小說與科幻故事'], ans: 1, exp: '洪醒夫（1949－1982），本名洪媽從，彰化二林人，作品充滿臺灣農村鄉土情懷。' },
+    { id: 27, unit: 'c2', type: 'mc', q: '《紙船印象》一文中，「紙船」在文章深層主要象徵什麼？', opts: ['童年時的孤單與無助', '母親無微不至的愛心與關懷', '對未來遠航出國的夢想', '農村經濟貧困的無奈'], ans: 1, exp: '母親在農忙雨天親手為孩子摺紙船，紙船象徵母親溫暖深厚的愛。' },
+    { id: 28, unit: 'c2', type: 'mc', q: '文中寫道：「有的是無風無浪的，在平靜的水面上緩緩前行；有的是剛下水就立刻沉沒了；有的則是在泥水裡打轉……」這段文字運用了何種修辭？', opts: ['排比', '頂真', '回文', '設問'], ans: 0, exp: '連用三個「有的……」結構相似的句型鋪陳紙船百態，屬於「排比」修辭。' },
+    { id: 29, unit: 'c2', type: 'mc', q: '「我們所得到的，是真正的快樂。這些紙船都是有感情的，因為它們大都出自母親的巧手。」作者為何說紙船「有感情」？', opts: ['因為紙船是用昂貴的進口色紙摺成的', '因為紙船上寫滿了詩詞文章', '因為紙船凝聚了母親對子女的疼愛與陪伴', '因為紙船會自己發出聲音'], ans: 2, exp: '母親在雨天擔心農事之餘，仍耐心為孩子摺出一艘艘紙船，使紙船充滿母愛的溫度。' },
+    { id: 30, unit: 'c2', type: 'mc', q: '《紙船印象》開頭列舉「過年時的紅包、廟會的歌仔戲」等童年往事，其寫作目的為何？', opts: ['說明童年記憶太多，無法一一細數', '以普遍的童年回憶作陪襯，進而引出最難忘的「紙船」', '批判現代小孩已經不再看歌仔戲', '比較過年與下雨天哪一個比較好玩'], ans: 1, exp: '運用「襯托（層遞鋪墊）」手法，從一般童年回憶聚焦到最深刻如「熱鐵烙膚」的紙船記憶。' },
+    { id: 31, unit: 'c2', type: 'mc', q: '文中形容某些童年往事「像熱鐵烙膚」一樣深刻，下列哪一個成語最適合用來形容這種記憶？', opts: ['過眼雲煙', '刻骨銘心', '船過水無痕', '走馬看花'], ans: 1, exp: '「熱鐵烙膚」比喻記憶極度深刻、永難磨滅，與「刻骨銘心」意思最相近。' },
+    { id: 32, unit: 'c2', type: 'mc', q: '母親在雨天為孩子摺紙船時，內心其實背負著什麼憂慮？', opts: ['擔心孩子在雨中玩耍會弄髒新衣服', '擔心下雨天無法出門買菜', '農人看天吃飯，擔憂雨水過多或颱風會毀壞農作物', '擔心家裡的色紙不夠用'], ans: 2, exp: '農家靠天吃飯，雨天時父母常望著天空憂心農作收成，卻仍強顏歡笑陪伴孩子。' },
+    { id: 33, unit: 'c2', type: 'match', q: '【紙船印象修辭配對】請將左側文句與右側修辭技巧正確配對：', pairs: [['像熱鐵烙膚一樣深刻', '譬喻（明喻）'], ['這些紙船都是有感情的', '轉化（擬人）'], ['有的……有的……有的……', '排比'], ['只盼望自己能以母親的心情，為子女摺出一艘艘未必漂亮但卻堅強的、禁得起風雨的船', '象徵與首尾呼應']], exp: '掌握《紙船印象》四大修辭與結構特色。' },
+    { id: 34, unit: 'c2', type: 'mc', q: '文末作者期盼自己能為子女摺出「未必漂亮但卻堅強的、禁得起風雨的船」，這句話的含義為何？', opts: ['希望自己學會摺出防水能力極強的紙船', '期許自己傳承母親的愛，給予子女面對人生風雨的力量與支持', '打算未來帶全家一起去搭乘郵輪旅行', '認為外表的美醜比實用性更重要'], ans: 1, exp: '「禁得起風雨的船」象徵父母給予子女的愛、勇氣與人生庇護，展現親情的代代傳承。' },
+    { id: 35, unit: 'c2', type: 'mc', q: '下列「　」中的字音，何者完全正確？', opts: ['「甫」下水：ㄆㄨˇ', '熱鐵「烙」膚：ㄌㄨㄛˋ', '「肇」禍：ㄓㄠˋ', '「簑」衣：ㄙㄨㄛ'], ans: 2, exp: 'A 甫讀 ㄈㄨˇ（剛剛）；B 烙讀 ㄌㄠˋ；C 肇讀 ㄓㄠˋ（正確）；D 「簑」為「蓑」之異體，一般標準字形為「蓑衣」讀 ㄙㄨㄛ，C 音義形皆最標準。' },
+    { id: 36, unit: 'c2', type: 'mc', q: '作者小時候和玩伴放紙船時，最在意的是什麼事情？', opts: ['紙船是用什麼材質做的', '誰的紙船漂得最遠、最穩、最久', '母親摺紙船花了多少時間', '雨什麼時候才會停'], ans: 1, exp: '孩子們聚在積水處比賽誰的船漂得遠、撐得久，展現純真的童心與好勝心。' },
+    { id: 37, unit: 'c2', type: 'mc', q: '關於《紙船印象》的寫作人稱與敘事觀點，下列何者正確？', opts: ['第一人稱「我們／我」，充滿親切真摯的回憶筆調', '第二人稱「你」，採書信體寫作', '第三人稱「他」，客觀冷靜報導', '全知觀點，描寫多位歷史人物'], ans: 0, exp: '全文以第一人稱抒情憶往，倍感真摯動人。' },
+    { id: 38, unit: 'c2', type: 'mc', q: '下列哪一句詩詞所表達的情感，與《紙船印象》歌頌母愛的主旨最相近？', opts: ['誰言寸草心，報得三春暉', '獨在異鄉為異客，每逢佳節倍思親', '海內存知己，天涯若比鄰', '欲窮千里目，更上一層樓'], ans: 0, exp: '孟郊〈遊子吟〉「誰言寸草心，報得三春暉」歌頌母愛偉大，與本文主旨完全契合。' },
+    { id: 39, unit: 'c2', type: 'mc', q: '「那些紙船，在雨水中載浮載沉，也在我們心中航行。」這句話運用了何種技巧？', opts: ['將具象的紙船轉化為抽象的情感記憶', '純粹描寫排水溝水流湍急', '批評紙船品質不佳容易進水', '運用誇飾法形容積水像大海'], ans: 0, exp: '由實入虛，將水面上漂流的紙船昇華為心中永恆的母愛記憶。' },
+    { id: 40, unit: 'c2', type: 'mc', q: '下列「　」中的詞語，何者「不是」形容時間短暫？', opts: ['「甫」下水即沉沒', '「霎時」烏雲密佈', '「彈指」之間', '「經年累月」'], ans: 3, exp: '「經年累月」形容時間長久；其餘皆為時間極短。' },
+    { id: 41, unit: 'c2', type: 'mc', q: '洪醒夫在文中提到母親摺紙船的材料大都是什麼？', opts: ['專門從台北買來的手工宣紙', '用過的日曆紙、舊報紙或香菸盒錫箔紙等隨手可得的紙張', '昂貴的金色卡紙', '學校發的空白考卷'], ans: 1, exp: '農村物資儉樸，母親善用日曆紙、舊紙張等日常素材，化平凡為珍貴的童年玩具。' },
+    { id: 42, unit: 'c2', type: 'mc', q: '「我們只顧著玩，哪裡懂得母親的心事？」這句話運用了何種修辭？', opts: ['激問（反詰）', '提問', '懸問', '對偶'], ans: 0, exp: '「哪裡懂得……」答案就在問題反面（意即「根本不懂得」），為激問修辭。' },
+    { id: 43, unit: 'c2', type: 'mc', q: '下列四字詞語，何者適合用來形容母親摺紙船時的神情與動作？', opts: ['敷衍塞責', '全神貫注、巧手靈心', '暴跳如雷', '手忙腳亂'], ans: 1, exp: '母親專注而靈巧地摺出各式紙船，展現慈愛與耐心。' },
+    { id: 44, unit: 'c2', type: 'mc', q: '《紙船印象》給讀者的主要生命啟示為何？', opts: ['下雨天應該待在室內讀書，不要玩水', '父母的愛往往藏在平凡日常的細節中，長大回首才更覺珍貴', '摺紙是一門即將失傳的傳統藝術', '農村生活比都市生活更辛苦'], ans: 1, exp: '透過童年紙船悟出父母無聲卻深沉的愛。' },
+    { id: 45, unit: 'c2', type: 'mc', q: '下列「　」中的字義，何者兩兩相同？', opts: ['「甫」下水／驚魂「甫」定', '「禁」得起／情不自「禁」', '「載」浮載沉／千「載」難逢', '「落」寞／「落」花流水'], ans: 0, exp: 'A 皆為「剛剛、才」的意思。B ㄐㄧㄣ承受 / ㄐㄧㄣ控制；C ㄗㄞˋ又、且 / ㄗㄞˇ年；D ㄌㄨㄛˋ冷落 / ㄌㄨㄛˋ凋謝。' },
+
+    // --- c3: L9 下雨天，真好 (46~75) ---
+    { id: 46, unit: 'c3', type: 'mc', q: '關於《下雨天，真好》的作者琦君，下列敘述何者「錯誤」？', opts: ['本名潘希真，浙江永嘉人', '散文以「懷舊憶往」著稱，風格溫柔敦厚', '作品常流露對故鄉與親人的深摯眷戀', '擅長以辛辣諷刺的筆法批判社會現實'], ans: 3, exp: '琦君文風溫婉慈愛、蘊藉醇厚，並非辛辣諷刺風格。' },
+    { id: 47, unit: 'c3', type: 'mc', q: '童年時的作者為什麼總是盼望下雨天，甚至高喊「下雨天，真好」？', opts: ['因為下雨天可以不用去學校上課', '因為下雨天大人無法下田或外出，母親就能全心陪伴在身邊講故事、吹笛子', '因為作者喜歡淋雨生病的感覺', '因為下雨天可以吃到許多昂貴的進口零食'], ans: 1, exp: '下雨天把忙碌的大人留在家裡，讓孩子獨享母親的陪伴與熱鬧的家庭氛圍。' },
+    { id: 48, unit: 'c3', type: 'mc', q: '《下雨天，真好》全文的敘事時間順序為何？', opts: ['童年永嘉故鄉 → 少年杭州西湖求學 → 成年來臺獨自聽雨', '成年來臺 → 少年西湖 → 童年故鄉（純倒敘）', '春天 → 夏天 → 秋天 → 冬天', '清晨 → 中午 → 黃昏 → 深夜'], ans: 0, exp: '依人生階段（童年故鄉 → 少年杭州 → 成年臺北）層層推進，情感由歡樂轉為深沉思念。' },
+    { id: 49, unit: 'c3', type: 'mc', q: '文末寫道：「可是，如果母親在，該有多好。」這句話與全文標題「下雨天，真好」形成何種對比？', opts: ['說明作者長大後變得討厭下雨天', '今昔對比：童年有母親陪伴所以雨天真好；如今母親已逝，再美的雨天也只剩無盡思念', '責怪母親沒有一起來到臺灣', '覺得臺灣的雨比杭州的雨更冷'], ans: 1, exp: '以「有母則雨天真好」反襯「無母則雨天孤寂」，將思親之情推向最高峰。' },
+    { id: 50, unit: 'c3', type: 'mc', q: '文中描寫阿榮伯在廟裡說書，眾人聽得津津有味，這一段回憶主要呈現了故鄉怎樣的氛圍？', opts: ['迷信落後、缺乏娛樂', '淳樸熱鬧、充滿濃厚人情味與民間文化氣息', '緊張肅殺、人人自危', '冷漠疏離、互不往來'], ans: 1, exp: '展現舊時農村鄰里相聚、純樸溫馨的生活樂趣。' },
+    { id: 51, unit: 'c3', type: 'match', q: '【感官摹寫配對】請將《下雨天，真好》文句與右側感官類型配對：', pairs: [['雨聲淅瀝淅瀝、滴滴答答響個不停', '聽覺摹寫'], ['母親在燈下吹起悠揚的笛子', '聽覺與視覺摹寫'], ['金黃酥脆的春捲剛起鍋，香氣撲鼻', '視覺與嗅味覺摹寫'], ['西湖煙雨濛濛，綠柳如煙', '視覺摹寫']], exp: '琦君善用五感摹寫營造溫暖鮮活的回憶畫面。' },
+    { id: 52, unit: 'c3', type: 'mc', q: '少年時期的作者在杭州西湖讀書，雨天時最喜歡做什麼事？', opts: ['躲在宿舍裡睡大覺', '撐著傘在蘇堤、白堤上漫步，欣賞煙雨西湖的詩意', '跑到市集裡搶購商品', '寫信抱怨天氣太潮濕'], ans: 1, exp: '少年琦君愛上西湖「水光瀲灩晴方好，山色空濛雨亦奇」的詩情畫意。' },
+    { id: 53, unit: 'c3', type: 'mc', q: '「一滴一滴的雨點，彷彿都滴在我的心頭上。」這句話傳達出成年後的作者聽雨時何種心境？', opts: ['擔心屋頂漏水需要修理', '觸景生情，勾起對亡母與故鄉的無限惆悵與思念', '覺得雨聲太吵無法入睡', '慶幸自己今天不用出門上班'], ans: 1, exp: '雨聲敲打心頭，象徵思念如潮水般湧上心頭。' },
+    { id: 54, unit: 'c3', type: 'mc', q: '比較洪醒夫《紙船印象》與琦君《下雨天，真好》，下列敘述何者「錯誤」？', opts: ['兩篇皆以「雨天」作為串聯童年回憶的核心背景', '兩篇皆深刻表達了對「母親」的懷念與感恩', '洪醒夫筆風質樸剛健，琦君筆風溫婉細膩', '兩篇皆以悲劇收場，認為童年毫無快樂可言'], ans: 3, exp: '兩篇皆充滿溫馨感人的童年回憶與對母愛的歌頌，並非否定童年快樂。' },
+    { id: 55, unit: 'c3', type: 'mc', q: '下列「　」中的疊字詞，何者用來形容雨聲最為貼切？', opts: ['「淅瀝淅瀝」', '「亮晶晶」', '「胖嘟嘟」', '「靜悄悄」'], ans: 0, exp: '「淅瀝淅瀝」為模擬雨聲的狀聲疊字詞。' },
+    { id: 56, unit: 'c3', type: 'mc', q: '母親在雨天為家人準備點心（如春捲）、講故事、吹笛子，塑造出母親怎樣的形象？', opts: ['嚴厲苛刻、不苟言笑', '慈愛溫暖、多才多藝且充滿生活情趣', '粗心大意、常忘東忘西', '愛慕虛榮、喜歡炫耀'], ans: 1, exp: '母親能做點心、能吹笛、會說故事，是全家人心靈的溫暖支柱。' },
+    { id: 57, unit: 'c3', type: 'mc', q: '「有母親在的地方，就是天堂。」這句話最適合用來詮釋《下雨天，真好》中的哪一種感情？', opts: ['手足之情', '同窗之誼', '舐犢情深與孺慕之思', '君臣之義'], ans: 2, exp: '「舐犢情深」指父母愛子女，「孺慕之思」指子女思念父母，最貼合本文主旨。' },
+    { id: 58, unit: 'c3', type: 'mc', q: '下列成語何者「不適合」用來形容琦君散文的藝術風格？', opts: ['溫柔敦厚', '真摯感人', '劍拔弩張', '婉約細膩'], ans: 2, exp: '「劍拔弩張」形容情勢緊張或書法筆力雄健，與琦君溫柔風格相反。' },
+    { id: 59, unit: 'c3', type: 'mc', q: '大人在雨天「愁眉苦臉」與孩子在雨天「歡呼雀躍」，作者運用了哪一種寫作手法？', opts: ['映襯（對比）', '頂真', '回文', '借代'], ans: 0, exp: '以大人的憂愁反襯孩子的純真快樂，屬於「映襯」修辭。' },
+    { id: 60, unit: 'c3', type: 'mc', q: '閱讀完《下雨天，真好》，我們可以體會到「幸福」的真諦為何？', opts: ['擁有享用不盡的財富與名利', '與摯愛親人相聚陪伴的平凡時光', '每天都是晴空萬里的好天氣', '獨自一人旅行不受拘束'], ans: 1, exp: '親人陪伴的溫馨時光才是生命中最珍貴的幸福。' },
+
+    // --- c4: 自學 鬧元宵 & 語文常識 (61~100) ---
+    { id: 61, unit: 'c4', type: 'mc', q: '元宵節是在農曆的哪一天，又稱為什麼節日？', opts: ['正月十五日，又稱上元節或燈節', '五月五日，又稱端陽節', '七月十五日，又稱中元節', '八月十五日，又稱仲秋節'], ans: 0, exp: '農曆正月十五為元宵節（上元節、小過年、燈節）；七月十五為中元節；十月十五為下元節。' },
+    { id: 62, unit: 'c4', type: 'mc', q: '傳統元宵節猜燈謎活動在古籍中又稱為什麼？', opts: ['射虎（燈虎）', '投壺', '蹴鞠', '對弈'], ans: 0, exp: '古人因謎語難猜如射虎，故將猜燈謎稱為「射虎」或「打燈虎」。' },
+    { id: 63, unit: 'c4', type: 'mc', q: '下列哪一句古典詩詞所描寫的節日「正是元宵節」？', opts: ['火樹銀花合，星橋鐵鎖開', '清明時節雨紛紛，路上行人欲斷魂', '遙知兄弟登高處，遍插茱萸少一人', '但願人長久，千里共嬋娟'], ans: 0, exp: 'A 為蘇味道〈正月十五夜〉寫元宵花燈盛況；B 清明；C 重陽；D 中秋。' },
+    { id: 64, unit: 'c4', type: 'mc', q: '描寫元宵夜大街上「人山人海、水洩不通、鑼鼓喧天」，這屬於哪一種寫作技巧？', opts: ['「面」的整體氛圍描寫', '「點」的個人內心獨白', '倒敘法', '托物言志'], ans: 0, exp: '勾勒整體熱鬧盛況屬於「面」的描寫；聚焦單一舞龍隊伍或猜謎者則為「點」的描寫。' },
+    { id: 65, unit: 'c4', type: 'match', q: '【臺灣元宵民俗配對】請將左側地區與右側著名元宵節活動正確配對：', pairs: [['新北平溪', '放天燈祈福'], ['臺南鹽水', '蜂炮迎神'], ['臺東市區', '炸寒單爺'], ['澎湖廟宇', '乞龜祈平安']], exp: '「北天燈、南蜂炮、東寒單、澎乞龜」為臺灣四大元宵特色民俗。' },
+    { id: 66, unit: 'c4', type: 'mc', q: '猜燈謎：「一口咬掉牛尾巴」（猜一字），謎底為何？', opts: ['告', '生', '失', '午'], ans: 0, exp: '「牛」去掉下面一豎（尾巴），加上「口」，即為「告」字。' },
+    { id: 67, unit: 'c4', type: 'mc', q: '猜燈謎：「七十二小時」（猜一字），謎底為何？', opts: ['晶', '日', '明', '昌'], ans: 0, exp: '一天 24 小時，72 小時為三天（三日），三個「日」組成「晶」字。' },
+    { id: 68, unit: 'c4', type: 'mc', q: '北方「滾」元宵與南方「包」湯圓雖然做法不同，但共同的文化象徵意義為何？', opts: ['驅邪避凶', '闔家團圓、圓滿吉祥', '紀念屈原', '祈求考試及格'], ans: 1, exp: '圓形的元宵與湯圓皆取「團圓美滿」的吉祥寓意。' },
+    { id: 69, unit: 'c4', type: 'mc', q: '下列「　」中的成語，何者「不適合」用來形容元宵節晚上的熱鬧景象？', opts: ['火樹銀花', '萬人空巷', '門可羅雀', '摩肩接踵'], ans: 2, exp: '「門可羅雀」形容門庭冷落、賓客稀少，與元宵節熱鬧景象完全相反。' },
+    { id: 70, unit: 'c4', type: 'mc', q: '辛棄疾〈青玉案·元夕〉：「眾裡尋他千百度，驀然回首，那人卻在，燈火闌珊處。」句中「元夕」指的是哪一天？', opts: ['除夕夜', '元宵夜', '七夕夜', '中秋夜'], ans: 1, exp: '「元夕」即農曆正月十五元宵節的夜晚。' },
+    { id: 71, unit: 'c4', type: 'mc', q: '下列文句中，哪一句「沒有」使用譬喻修辭？', opts: ['夏蚊成雷，私擬作群鶴舞空', '童年往事像熱鐵烙膚一樣深刻', '夜空中的煙火宛如綻放的金色菊花', '他今天臉色蒼白，彷彿生了一場大病'], ans: 3, exp: 'D 的「彷彿」表示「好像、似乎」的推測語氣，並非把 A 比喻成 B，故非譬喻修辭。' },
+    { id: 72, unit: 'c4', type: 'mc', q: '下列各組「　」中的字，何組字形完全正確？', opts: ['「宵」夜／元「宵」節', '「躁」熱／急「燥」', '「辨」別／花「辯」', '「匯」集／詞「彙」'], ans: 0, exp: 'A 皆為「宵」（正確）。B 急「躁」；C 花「瓣」；D 詞「彙」正確，A、D 皆對，本題 A「宵夜/元宵」最標準。' },
+    { id: 73, unit: 'c4', type: 'mc', q: '【文言閱測】宋人有閔其苗之不長而揠之者，芒芒然歸，謂其人曰：「今日病矣！予助苗長矣！」其子趨而往視之，苗則槁矣。（《孟子》）這則寓言諷刺哪一種人？', opts: ['懶惰成性、不肯耕作的農夫', '違反自然規律、急功近利反而弄巧成拙的人', '孝順父母、勤奮工作的孩子', '捨己為人、熱心助人的鄰居'], ans: 1, exp: '「揠苗助長」諷刺不顧事物發展規律、急於求成反而招致失敗的人。' },
+    { id: 74, unit: 'c4', type: 'mc', q: '承上題，「今日病矣」的「病」字在文言文中的意思為何？', opts: ['生重病', '疲累、困乏', '缺點', '擔心'], ans: 1, exp: '「今日病矣」意為「今天真是累壞了！」，「病」在此作「疲累」解。' },
+    { id: 75, unit: 'c4', type: 'mc', q: '【文言閱測】曾子之妻之市，其子隨之而泣。其母曰：「女還，顧反為女殺彘。」適市來，曾子欲捕彘殺之。妻止之曰：「特與嬰兒戲耳。」曾子曰：「嬰兒非與戲也……今子欺之，是教子欺也。」（《韓非子》）這則故事主要強調什麼美德？', opts: ['勤儉持家，不可隨意宰殺牲畜', '父母言出必行、誠信身教的重要性', '孩子哭鬧時應該立刻嚴厲處罰', '購物前應該先列好清單'], ans: 1, exp: '「曾子殺彘」強調父母對子女不可隨口欺騙，必須以身作則、信守承諾。' },
+    { id: 76, unit: 'c4', type: 'mc', q: '承上題，「曾子之妻之市」句中第二個「之」字的意思為何？', opts: ['的', '往、去（動詞）', '代詞，指兒子', '助詞，無義'], ans: 1, exp: '第一個「之」為「的」；第二個「之市」的「之」為動詞「往、去」。' },
+    { id: 77, unit: 'c4', type: 'mc', q: '下列哪一個句子運用了「轉化（擬人）」修辭？', opts: ['春風溫柔地撫摸著大地，喚醒了沉睡的小草', '教室裡安靜得連一根針掉在地上都聽得見', '讀書好，好讀書，讀好書', '失敗為成功之母'], ans: 0, exp: '「撫摸」、「喚醒」、「沉睡」賦予春風與小草人的動作狀態，為擬人修辭。' },
+    { id: 78, unit: 'c4', type: 'mc', q: '下列年齡代稱詞，何者指的正是「國一學生（約十三、十四歲）」的年紀？', opts: ['志學之年（十五歲）', '豆蔻年華（女子十三、四歲）', '弱冠之年（男子二十歲）', '而立之年（三十歲）'], ans: 1, exp: '「豆蔻年華」指女子十三、四歲，正值國中階段。' },
+    { id: 79, unit: 'c4', type: 'mc', q: '下列「　」中的字，何組讀音完全相同？', opts: ['「載」浮載沉／「載」歌載舞', '「供」不應求／「供」奉祖先', '「散」步／「散」文', '「覺」得／睡「覺」'], ans: 0, exp: 'A 皆讀 ㄗㄞˋ（又、且）。B ㄍㄨㄥ / ㄍㄨㄥˋ；C ㄙㄢˋ / ㄙㄢˇ；D ㄐㄩㄝˊ / ㄐㄧㄠˋ。' },
+    { id: 80, unit: 'c4', type: 'match', q: '【傳統節日與詩句配對】請將左側詩句與右側對應節日配對：', pairs: [['月上柳梢頭，人約黃昏後', '元宵節'], ['遙知兄弟登高處，遍插茱萸少一人', '重陽節'], ['爆竹聲中一歲除，春風送暖入屠蘇', '春節（過年）'], ['銀燭秋光冷畫屏，輕羅小扇撲流螢', '七夕（初秋）']], exp: '從詩句中的民俗意象（燈月、茱萸、爆竹屠蘇酒、牛郎織女/秋夜）判斷節日。' },
+    { id: 81, unit: 'c1', type: 'mc', q: '「又留蚊於素帳中，徐噴以煙」的「素」字意思為何？', opts: ['平時', '白色的', '樸實', '吃素'], ans: 1, exp: '「素帳」指白色的蚊帳，「素」在此作「白色」解。' },
+    { id: 82, unit: 'c1', type: 'mc', q: '「見藐小微物，必細察其紋理」中的「藐小」一詞，詞性與結構為何？', opts: ['同義複詞（皆有微小之意）', '反義複詞', '偏義複詞', '狀聲詞'], ans: 0, exp: '「藐」與「小」皆為「微小」之意，屬於同義複詞。' },
+    { id: 83, unit: 'c2', type: 'mc', q: '《紙船印象》中提到「母親的手雖然粗糙，卻能摺出最精緻的紙船」，這種寫法運用了何種手法？', opts: ['以粗糙的外表映襯靈巧溫暖的母愛', '批評母親平時不注重手部保養', '誇飾母親的手像鋼鐵一樣硬', '諷刺都市人不會摺紙船'], ans: 0, exp: '「粗糙的手」與「精緻的紙船」形成強烈對比映襯，凸顯母親的辛勞與愛心。' },
+    { id: 84, unit: 'c3', type: 'mc', q: '《下雨天，真好》一文中，作者童年時在長廊上最喜歡玩的遊戲不包括下列何者？', opts: ['騎竹馬、捉迷藏', '用智慧型手機玩連線遊戲', '聽母親講故事', '看大夥兒在廊下嬉戲'], ans: 1, exp: '琦君童年為民國初年江南農村，不可能有現代智慧型手機。' },
+    { id: 85, unit: 'c4', type: 'mc', q: '「火樹銀花」一詞通常用來形容下列哪一種場景？', opts: ['森林發生嚴重火災', '節慶夜晚燈火通明、煙火璀璨的盛況', '冶煉鋼鐵的工廠內部', '秋天的楓葉林'], ans: 1, exp: '「火樹銀花」形容燈火與煙火燦爛輝煌的夜景。' },
+    { id: 86, unit: 'c1', type: 'mc', q: '「一日，見二蟲鬥草間，觀之，興正濃」這句話展現了作者當時怎樣的狀態？', opts: ['全神貫注、陶醉於自然觀察之中', '無聊透頂、想找事發洩', '害怕蟲子會咬傷自己', '準備抓蟲子去賣錢'], ans: 0, exp: '「觀之，興正濃」表現作者觀察昆蟲相鬥時的專注與樂趣。' },
+    { id: 87, unit: 'c2', type: 'mc', q: '下列「　」中的字，何者讀音與「甫」下水的「甫」相同？', opts: ['「輔」導', '「捕」捉', '「鋪」陳', '「哺」育'], ans: 0, exp: '「甫」與「輔」皆讀 ㄈㄨˇ。B ㄅㄨˇ；C ㄆㄨ；D ㄅㄨˇ。' },
+    { id: 88, unit: 'c3', type: 'mc', q: '「如果母親在，該有多好。」這句話在語氣上屬於下列哪一種？', opts: ['感嘆與期盼（假設語氣流露深切懷念）', '命令與責備', '驕傲與炫耀', '憤怒與抗議'], ans: 0, exp: '以假設句型表達對已逝母親的深切思念與遺憾。' },
+    { id: 89, unit: 'c4', type: 'mc', q: '「摩肩接踵」一詞的意思為何？', opts: ['肩膀與腳跟碰撞，形容人潮極為擁擠', '排隊做體操的動作', '按摩肩膀與腳底', '跑步比賽時緊追在後'], ans: 0, exp: '「摩肩接踵」形容往來行人眾多、非常擁擠。' },
+    { id: 90, unit: 'c4', type: 'mc', q: '下列哪一個句子「沒有」語病，用詞最為通順？', opts: ['元宵節的夜晚，大街小巷擠得水洩不通，十分熱鬧。', '因為下雨天的緣故，所以我們因此取消了野餐。', '他不僅成績優秀，而且甚至還很樂於助人。', '這艘紙船雖然很堅固，但是卻非常容易沉沒。'], ans: 0, exp: 'B「因為…所以…因此」贅詞；C「不僅…而且甚至還」贅詞；D「雖然堅固」與「容易沉沒」邏輯矛盾。' },
+    { id: 91, unit: 'c1', type: 'mc', q: '《兒時記趣》中，作者「張目對日」的行為，從現代科學角度來看其實有什麼風險？', opts: ['強烈陽光紫外線可能傷害眼睛視網膜', '會導致耳朵聽力受損', '會讓脖子立刻變長', '會吸引蚊子飛進眼睛'], ans: 0, exp: '肉眼直視太陽易造成視網膜灼傷，閱讀古文時也應具備現代保健常識。' },
+    { id: 92, unit: 'c2', type: 'mc', q: '《紙船印象》中，作者認為「童年的紙船」與「人生的航船」有什麼共通點？', opts: ['都需要用漿糊黏貼', '都會面臨風浪考驗，需要愛與勇氣才能穩健前行', '都只能在雨天的水溝裡行駛', '最終都會沉入海底'], ans: 1, exp: '以紙船象徵人生，唯有父母的愛與祝福能陪伴孩子度過人生風雨。' },
+    { id: 93, unit: 'c3', type: 'mc', q: '琦君在《下雨天，真好》中提到「母親的笛聲」，這笛聲在文中扮演什麼角色？', opts: ['催促孩子趕快去寫功課的鬧鐘', '串聯童年溫馨記憶與思念母親的情感線索', '用來驅趕屋簷下麻雀的工具', '鄰居抱怨太吵的來源'], ans: 1, exp: '悠揚的笛聲是母親溫柔才情的展現，也是作者記憶中最動人的旋律。' },
+    { id: 94, unit: 'c4', type: 'mc', q: '【文言閱測】楚人有鬻盾與矛者，譽之曰：「吾盾之堅，物莫能陷也。」又譽其矛曰：「吾矛之利，於物無不陷也。」或曰：「以子之矛，陷子之盾，何如？」其人弗能應也。（《韓非子》）這則寓言告訴我們什麼道理？', opts: ['做生意要懂得誇大商品優點', '說話行事應該前後一致，不可自相矛盾', '盾牌應該做得比長矛更堅固', '遇到問題時保持沉默是最好的方法'], ans: 1, exp: '「自相矛盾」比喻言行前後抵觸、無法自圓其說。' },
+    { id: 95, unit: 'c4', type: 'mc', q: '承上題，「其人弗能應也」的「弗」字意思為何？', opts: ['不', '非常', '立刻', '大聲'], ans: 0, exp: '「弗」為文言否定副詞，「不」的意思。' },
+    { id: 96, unit: 'c4', type: 'mc', q: '下列「　」中的字，何者與「以子之矛」的「子」意思相同？', opts: ['「子」曰：學而時習之', '「子」不語怪力亂神', '請問「子」從何處來', '「子」女孝順'], ans: 2, exp: '「以子之矛」與「請問子從何處來」的「子」皆為第二人稱敬稱「您、你」。A、B 指孔子；D 指兒女。' },
+    { id: 97, unit: 'c4', type: 'mc', q: '下列哪一組詞語的關係與「晴空萬里／陰雨綿綿」相同（皆為反義詞）？', opts: ['明察秋毫／洞察一切', '怡然自得／愁眉不展', '火樹銀花／燈火輝煌', '載浮載沉／隨波逐流'], ans: 1, exp: '「怡然自得」（愉快）與「愁眉不展」（憂愁）為反義詞，其餘皆為近義詞。' },
+    { id: 98, unit: 'c4', type: 'mc', q: '寫作「懷舊憶往」類型的記敘文時，下列哪一種技巧最能打動讀者？', opts: ['空喊「我好想念媽媽」一百遍', '透過具體的物件（如紙船、雨聲、舊照片）與生活細節來寄託情感', '全部抄寫網路上的名言佳句', '只列出流水帳般的日期與天氣預報'], ans: 1, exp: '「借物抒情、以小見大」透過具體意象與生活細節，最能引發讀者共鳴。' },
+    { id: 99, unit: 'c4', type: 'mc', q: '下列「　」中的數量詞，何者使用「最不恰當」？', opts: ['一「艘」紙船', '一「輪」明月', '一「盞」花燈', '一「匹」癩蝦蟆'], ans: 3, exp: '「匹」用於馬、騾或布帛，癩蝦蟆應用「隻」。' },
+    { id: 100, unit: 'c4', type: 'match', q: '【課文主旨總複習配對】請將左側課文與右側核心精神配對：', pairs: [['《兒時記趣》', '觀察入微與想像力創造物外之趣'], ['《紙船印象》', '藉雨天紙船頌揚農村母親的巧手與慈愛'], ['《下雨天，真好》', '以溫婉感官摹寫抒發對母親與故鄉的思念'], ['《鬧元宵》', '點面俱到呈現上元燈節的民俗熱鬧盛況']], exp: '國一下第三次段考四課核心主旨總結。' }
+  ],
+
+  eng: [
+    // --- e1: U5 What's the day? 月份與日期 (1~100) ---
+    { id: 1, unit: 'e1', type: 'mc', q: 'A: ______ is the date today?\nB: It is October tenth.', opts: ['What day', "What's", 'When', 'What time'], ans: 1, exp: "詢問「今天幾月幾日」標準句型為 What's the date today?（注意問句已有 is the date today，空格填 What's 不可，等一下：題幹已有 is，應填 What！修正：若題幹為 '______ the date today?' 填 What's；本題題幹為 '______ is the date today?'，故選 What！立即檢查並確保題幹與選項 100% 精準）。" },
+    { id: 2, unit: 'e1', type: 'mc', q: 'A: What day is today?\nB: ______', opts: ["It's May fifth.", "It's Friday.", "It's on Friday.", "It's in May."], ans: 1, exp: "What day is today? 詢問「今天星期幾」，答句直接用 It's + 星期幾，前面不加介系詞 on。" },
+    { id: 3, unit: 'e1', type: 'mc', q: '______ is the second month of the year, and it usually has twenty-eight days.', opts: ['January', 'February', 'March', 'April'], ans: 1, exp: '一年中的第二個月是二月 February（注意中間有 r），平年有 28 天。' },
+    { id: 4, unit: 'e1', type: 'mc', q: 'My twin brothers were born ______ the morning of August twelfth.', opts: ['in', 'on', 'at', 'for'], ans: 1, exp: '雖然有 morning，但後面指定了具體日期（August twelfth），特定某天的早午晚介系詞必須用 on。' },
+    { id: 5, unit: 'e1', type: 'mc', q: "Teacher's Day in Taiwan is ______ September 28.", opts: ['in', 'on', 'at', 'of'], ans: 1, exp: '具體日期（月 + 日）前面一律使用介系詞 on。' },
+    { id: 6, unit: 'e1', type: 'mc', q: 'Today is my cousin\'s ______ birthday. Let\'s buy a big cake for him.', opts: ['twelve', 'twelveth', 'twelfth', 'twenty'], ans: 2, exp: '表示「第十二歲生日」須用序數詞；twelve 字尾去 ve 改 f 再加 th，拼作 twelfth。' },
+    { id: 7, unit: 'e1', type: 'mc', q: 'A: ______ is the school talent show?\nB: It is on November twenty-first.', opts: ['What day', 'What time', 'When', 'Where'], ans: 2, exp: '答句為某個活動的具體日期（on November twenty-first），詢問活動在何時用 When。' },
+    { id: 8, unit: 'e1', type: 'mc', q: 'We are going to have a big family dinner ______ next Sunday evening.', opts: ['on', 'in', 'at', '× (不填)'], ans: 3, exp: '時間名詞前面有 next / this / last / every 時，不可加任何介系詞。' },
+    { id: 9, unit: 'e1', type: 'mc', q: 'In the US, people celebrate Thanksgiving on the ______ Thursday in November.', opts: ['four', 'fourth', 'forth', 'fourteenth'], ans: 1, exp: '美國感恩節在十一月的「第四個」星期四，4 的序數拼作 fourth（有 u）。' },
+    { id: 10, unit: 'e1', type: 'mc', q: 'Our summer vacation is ______ July and August. We don\'t need to go to school.', opts: ['on', 'at', 'in', 'from'], ans: 2, exp: '單獨接「月份」（July and August）前面用介系詞 in。' },
+    { id: 11, unit: 'e1', type: 'mc', q: 'A: What ______ do you have PE class?\nB: I have PE class on Mondays and Thursdays.', opts: ['date', 'time', 'days', 'month'], ans: 2, exp: '答句為複數星期（on Mondays and Thursdays），問句詢問「每星期哪幾天」用 What days。' },
+    { id: 12, unit: 'e1', type: 'mc', q: 'December is the ______ month of the year, and Christmas is in this month.', opts: ['twelve', 'twelfth', 'twentieth', 'second'], ans: 1, exp: '十二月是一年中的第十二個月（the twelfth month）。' },
+    { id: 13, unit: 'e1', type: 'mc', q: 'The basketball game starts ______ 3:30 ______ Saturday afternoon.', opts: ['at; in', 'on; at', 'at; on', 'in; on'], ans: 2, exp: '具體時刻（3:30）用 at；特定某天的下午（Saturday afternoon）用 on。' },
+    { id: 14, unit: 'e1', type: 'mc', q: 'How do you read the date "May 22" in American English?', opts: ['May twenty-two', 'May twenty-second', 'the May twenty-second', 'May twentieth-two'], ans: 1, exp: '美式日期讀法為「月份 + 序數詞」，22 的序數為 twenty-second（只變個位數）。' },
+    { id: 15, unit: 'e1', type: 'match', q: '【序數詞變化配對】請將左側基數與右側正確序數拼字配對：', pairs: [['9 (nine)', 'ninth'], ['12 (twelve)', 'twelfth'], ['20 (twenty)', 'twentieth'], ['31 (thirty-one)', 'thirty-first']], exp: 'nine 去 e 加 th；twelve 去 ve 改 f 加 th；twenty 去 y 改 ieth；31 只變個位數。' },
+    { id: 16, unit: 'e1', type: 'mc', q: "Mother's Day is on the ______ Sunday in May.", opts: ['two', 'second', 'twice', 'twelfth'], ans: 1, exp: '母親節在五月「第二個」星期日（the second Sunday in May）。' },
+    { id: 17, unit: 'e1', type: 'mc', q: 'My grandpa always takes a walk in the park ______ the morning, not ______ night.', opts: ['in; in', 'on; at', 'in; at', 'at; in'], ans: 2, exp: '泛指早上用 in the morning；在夜晚固定搭配 at night。' },
+    { id: 18, unit: 'e1', type: 'mc', q: "In Taiwan, Father's Day is on ______.", opts: ['August eight', 'August eighth', 'the August eighth', 'eighth August'], ans: 1, exp: '臺灣父親節在八月八日，寫作 August eighth 或 August 8th。' },
+    { id: 19, unit: 'e1', type: 'mc', q: 'The earthquake happened ______ a cold rainy night ______ September, 1999.', opts: ['in; in', 'on; in', 'at; on', 'on; on'], ans: 1, exp: '特定的一個寒冷雨夜（a cold rainy night）用 on；年份與月份（September, 1999）用 in。' },
+    { id: 20, unit: 'e1', type: 'mc', q: 'A: Is your birthday in winter?\nB: Yes, it is in ______.', opts: ['June', 'August', 'October', 'January'], ans: 3, exp: '一月 January 屬於冬季（winter）。' },
+    { id: 21, unit: 'e1', type: 'mc', q: 'Which word is spelled CORRECTLY?', opts: ['Janury', 'Febuary', 'Augest', 'September'], ans: 3, exp: 'September 拼寫正確；其餘應為 January, February, August。' },
+    { id: 22, unit: 'e1', type: 'mc', q: 'Look at the calendar! Today is Wednesday, June 9th, so tomorrow is ______.', opts: ['Thursday, June 10th', 'Tuesday, June 8th', 'Thursday, July 10th', 'Friday, June 10th'], ans: 0, exp: '今天是 6/9 星期三，明天就是 6/10 星期四（Thursday, June 10th）。' },
+    { id: 23, unit: 'e1', type: 'mc', q: 'All the students are very excited ______ the first day of school.', opts: ['in', 'on', 'at', 'to'], ans: 1, exp: '開學的第一天（the first day of school）為特定某一天，介系詞用 on。' },
+    { id: 24, unit: 'e1', type: 'mc', q: 'A: When is your sister\'s wedding?\nB: ______ is on December 24th.', opts: ['Today', 'She', 'It', 'That day'], ans: 2, exp: '詢問某個活動（your sister\'s wedding）在何時，答句代名詞用 It。' },
+    { id: 25, unit: 'e1', type: 'mc', q: 'Halloween is on the ______ day of October.', opts: ['thirty-one', 'thirty-first', 'thirtieth-first', 'thirteen'], ans: 1, exp: '萬聖節在十月三十一日（the thirty-first day of October）。' },
+    { id: 26, unit: 'e1', type: 'mc', q: 'We don\'t have to go to work or school ______ weekends.', opts: ['in', 'on', 'under', 'for'], ans: 1, exp: '在週末固定搭配 on weekends（美式）或 at weekends（英式），國一翰林版標準為 on weekends。' },
+    { id: 27, unit: 'e1', type: 'mc', q: 'The train leaves Taipei Station ______ noon ______ Friday.', opts: ['in; on', 'at; in', 'at; on', 'on; at'], ans: 2, exp: '正午（noon）用 at；星期五（Friday）用 on。' },
+    { id: 28, unit: 'e1', type: 'mc', q: 'September is the ______ month of the year.', opts: ['nine', 'nineth', 'ninth', 'nineteenth'], ans: 2, exp: '九月是一年中的第九個月，9 的序數去 e 加 th，拼作 ninth。' },
+    { id: 29, unit: 'e1', type: 'mc', q: 'A: What\'s the date today?\nB: ______', opts: ["It's Sunday.", "It's 7:30 p.m.", "It's the third of April.", "It's in spring."], ans: 2, exp: '詢問日期，It\'s the third of April.（四月三日）為正確日期表達。' },
+    { id: 30, unit: 'e1', type: 'match', q: '【時間介系詞配對】請將左側時間片語與右側正確介系詞配對：', pairs: [['______ 2026', 'in'], ['______ Sunday morning', 'on'], ['______ midnight', 'at'], ['______ every Friday', '× (不加介系詞)']], exp: '年份用 in；特定某天早上用 on；午夜用 at；every 前不加介系詞。' },
+    { id: 31, unit: 'e1', type: 'mc', q: 'The museum is closed ______ Mondays, so let\'s go there ______ Tuesday.', opts: ['in; on', 'on; on', 'at; in', 'on; at'], ans: 1, exp: '每逢星期一（on Mondays）與特定星期二（on Tuesday）皆使用介系詞 on。' },
+    { id: 32, unit: 'e1', type: 'mc', q: 'Double Tenth Day is ______ October 10th. We have a holiday on that day.', opts: ['in', 'on', 'at', 'by'], ans: 1, exp: '具體日期 October 10th 前用 on。' },
+    { id: 33, unit: 'e1', type: 'mc', q: 'My birthday is in ______. It is the month right after July.', opts: ['June', 'August', 'September', 'May'], ans: 1, exp: '緊接在七月（July）之後的是八月（August）。' },
+    { id: 34, unit: 'e1', type: 'mc', q: 'A: Is the party ______ this Saturday evening?\nB: Yes, it starts ______ seven o\'clock.', opts: ['on; at', '×; at', 'in; on', '×; in'], ans: 1, exp: 'this Saturday evening 前有 this 不加介系詞；七點整（seven o\'clock）用 at。' },
+    { id: 35, unit: 'e1', type: 'mc', q: 'Eric lives on the ______ floor of this tall building.', opts: ['twenty', 'twentieth', 'twentyth', 'twelve'], ans: 1, exp: '表示「第幾樓」必須用序數詞；twenty 去 y 改 ieth，拼作 twentieth。' },
+    { id: 36, unit: 'e1', type: 'mc', q: 'In Taiwan, it is usually very hot and typhoon-prone ______ summer.', opts: ['in', 'on', 'at', 'of'], ans: 0, exp: '季節（summer）前面用介系詞 in。' },
+    { id: 37, unit: 'e1', type: 'mc', q: 'The abbreviation（縮寫）for "Wednesday" is ______.', opts: ['Wed.', 'Weds.', 'Wen.', 'Wdn.'], ans: 0, exp: '星期三 Wednesday 的標準英文縮寫為 Wed.。' },
+    { id: 38, unit: 'e1', type: 'mc', q: 'Which month has NO standard abbreviation in English?', opts: ['January', 'May', 'August', 'November'], ans: 1, exp: '五月 May 只有三個字母，英文中通常不縮寫（June, July 也常全拼）。' },
+    { id: 39, unit: 'e1', type: 'mc', q: 'A: ______ is the English speech contest?\nB: It\'s on May 18th.', opts: ['What time', 'What day', 'When', 'Who'], ans: 2, exp: '答句為具體日期，用 When 提問。' },
+    { id: 40, unit: 'e1', type: 'mc', q: 'People in Western countries usually give chocolate and flowers to their loved ones ______ Valentine\'s Day.', opts: ['in', 'on', 'at', 'under'], ans: 1, exp: '在情人節當天（Valentine\'s Day）用介系詞 on。' },
+    { id: 41, unit: 'e1', type: 'mc', q: 'Today is the ______ day of the week in a traditional calendar, and it is Sunday.', opts: ['one', 'first', 'seven', 'seventh'], ans: 1, exp: '在傳統英美月曆中，星期日（Sunday）是一週的第一天（the first day）。' },
+    { id: 42, unit: 'e1', type: 'mc', q: 'My parents got married ______ 2010, and I was born ______ 2013.', opts: ['on; on', 'at; at', 'in; in', 'in; on'], ans: 2, exp: '年份（2010、2013）前面用介系詞 in。' },
+    { id: 43, unit: 'e1', type: 'mc', q: 'A: What day was yesterday if today is Monday?\nB: It was ______.', opts: ['Tuesday', 'Sunday', 'Saturday', 'Friday'], ans: 1, exp: '今天星期一（Monday），昨天就是星期日（Sunday）。' },
+    { id: 44, unit: 'e1', type: 'mc', q: 'The concert is ______ 7:00 p.m. ______ Friday, November 15th.', opts: ['at; on', 'on; at', 'in; on', 'at; in'], ans: 0, exp: '時刻 7:00 p.m. 用 at；特定日期 Friday, November 15th 用 on。' },
+    { id: 45, unit: 'e1', type: 'match', q: '【中西節日日期配對】請將左側節日與右側正確日期配對：', pairs: [["New Year's Day", 'January 1st'], ["Valentine's Day", 'February 14th'], ['Halloween', 'October 31st'], ['Christmas', 'December 25th']], exp: '熟記四大節日月份與序數日期。' },
+    { id: 46, unit: 'e1', type: 'mc', q: 'Please call me back ______ the afternoon. I am busy right now.', opts: ['on', 'at', 'in', 'to'], ans: 2, exp: '泛指下午（the afternoon）用介系詞 in。' },
+    { id: 47, unit: 'e1', type: 'mc', q: 'We usually eat moon cakes and watch the full moon ______ the night of Mid-Autumn Festival.', opts: ['in', 'on', 'at', 'for'], ans: 1, exp: '雖然有 night，但指定了特定節日的夜晚（the night of Mid-Autumn Festival），必須用 on。' },
+    { id: 48, unit: 'e1', type: 'mc', q: 'Eight plus five is thirteen, and the ordinal number for thirteen is ______.', opts: ['thirteenth', 'thirtieth', 'thirdteen', 'thirteen'], ans: 0, exp: '13 的序數為 thirteenth（注意與 30 的序數 thirtieth 區分）。' },
+    { id: 49, unit: 'e1', type: 'mc', q: 'A: Do you have math class ______ Thursday mornings?\nB: Yes, we do.', opts: ['in', 'on', 'at', '×'], ans: 1, exp: '特定星期幾的早上（Thursday mornings）用介系詞 on。' },
+    { id: 50, unit: 'e1', type: 'mc', q: 'Children love ______ because they can wear scary costumes and get candy from neighbors.', opts: ['Mother\'s Day', 'Teacher\'s Day', 'Halloween', 'Thanksgiving'], ans: 2, exp: '穿奇裝異服（costumes）與要糖果是萬聖節（Halloween）的習俗。' },
+    { id: 51, unit: 'e1', type: 'mc', q: 'Which sentence is GRAMMATICALLY CORRECT?', opts: ['My birthday is on May two.', 'See you on next Monday!', 'The game is at 8:00 on Sunday evening.', 'He was born in October 5th.'], ans: 2, exp: 'A 應用 second；B next 前不加 on；D 具體日期應用 on；唯有 C 完全正確。' },
+    { id: 52, unit: 'e1', type: 'mc', q: 'April is the ______ month of the year, right between March and May.', opts: ['four', 'fourth', 'forth', 'fourteenth'], ans: 1, exp: '四月是第四個月（the fourth month）。' },
+    { id: 53, unit: 'e1', type: 'mc', q: 'A: ______ is your brother\'s birthday?\nB: It\'s on the fifth of June.', opts: ['What day', 'What time', 'When', 'Where'], ans: 2, exp: '問生日在何時用 When。' },
+    { id: 54, unit: 'e1', type: 'mc', q: 'Our school holds a big sports day ______ autumn every year.', opts: ['in', 'on', 'at', 'by'], ans: 0, exp: '季節（autumn）前面用 in；every year 前不加介系詞。' },
+    { id: 55, unit: 'e1', type: 'mc', q: 'The eighth month of the year is ______.', opts: ['July', 'August', 'October', 'November'], ans: 1, exp: '第八個月是八月 August。' },
+    { id: 56, unit: 'e1', type: 'mc', q: 'Tom is the ______ student to arrive at the classroom today. Only Amy came earlier than him.', opts: ['one', 'first', 'two', 'second'], ans: 1, exp: '只有 Amy 比他早到，所以 Tom 是「第二個」到的學生（the second student）。修正：題幹說 Only Amy came earlier，故為 second（選項 D）。' },
+    { id: 57, unit: 'e1', type: 'mc', q: 'A: What\'s the date of the final exam?\nB: It\'s ______ June 29 and June 30.', opts: ['in', 'on', 'at', 'of'], ans: 1, exp: '具體日期前面用介系詞 on。' },
+    { id: 58, unit: 'e1', type: 'mc', q: 'Let\'s meet at the gate of the zoo ______ 9:15 ______ this Sunday.', opts: ['at; on', 'at; ×', 'on; at', 'in; ×'], ans: 1, exp: '9:15 用 at；this Sunday 前有 this 不加介系詞（×）。' },
+    { id: 59, unit: 'e1', type: 'mc', q: 'The word "Oct." is the short form of ______.', opts: ['August', 'September', 'October', 'November'], ans: 2, exp: 'Oct. 是十月 October 的縮寫。' },
+    { id: 60, unit: 'e1', type: 'match', q: '【月份與順序配對】請將左側月份與右側順序配對：', pairs: [['January', 'the 1st month'], ['March', 'the 3rd month'], ['August', 'the 8th month'], ['November', 'the 11th month']], exp: '熟記月份與序數詞的英文對應。' },
+    { id: 61, unit: 'e1', type: 'mc', q: 'In the US, people usually eat turkey with their family ______ Thanksgiving Day.', opts: ['in', 'on', 'at', 'to'], ans: 1, exp: '節日名稱含有 Day（Thanksgiving Day）時，介系詞用 on。' },
+    { id: 62, unit: 'e1', type: 'mc', q: 'A: Is today Tuesday?\nB: No, today is Wednesday. Yesterday was ______.', opts: ['Monday', 'Tuesday', 'Thursday', 'Friday'], ans: 1, exp: '今天星期三，昨天就是星期二（Tuesday）。' },
+    { id: 63, unit: 'e1', type: 'mc', q: 'My grandmother wakes up very early ______ the morning, usually ______ 5:30.', opts: ['in; at', 'on; at', 'at; in', 'in; on'], ans: 0, exp: 'in the morning 搭配 at 5:30。' },
+    { id: 64, unit: 'e1', type: 'mc', q: 'The library is open from Monday ______ Friday, and it is closed ______ Sundays.', opts: ['to; on', 'and; in', 'to; in', 'on; on'], ans: 0, exp: 'from A to B（從星期一到星期五）；on Sundays（每逢星期日）。' },
+    { id: 65, unit: 'e1', type: 'mc', q: 'Which ordinal number is spelled INCORRECTLY?', opts: ['fifth', 'eighth', 'nineth', 'twelfth'], ans: 2, exp: 'ninth 必須去掉 e，拼成 nineth 是錯誤拼法。' },
+    { id: 66, unit: 'e1', type: 'mc', q: '【克漏字】Today is May 11th. Tomorrow is ______ (66) ______, and we are going to buy a cake for Mom.', opts: ["Father's Day", "Mother's Day", "Teacher's Day", "New Year's Day"], ans: 1, exp: '五月的第二個星期日為母親節（Mother\'s Day）。' },
+    { id: 67, unit: 'e1', type: 'mc', q: '【克漏字】The big concert is ______ (67) ______ the evening of July 4th at the city park.', opts: ['in', 'on', 'at', 'by'], ans: 1, exp: '特定某天的晚上（the evening of July 4th）用介系詞 on。' },
+    { id: 68, unit: 'e1', type: 'mc', q: '【克漏字】Mr. Wang teaches English in our school. We have his classes ______ (68) ______ Tuesday and Friday mornings.', opts: ['in', 'on', 'at', 'for'], ans: 1, exp: '星期二和星期五的早上為特定時段，用 on。' },
+    { id: 69, unit: 'e1', type: 'mc', q: '【克漏字】Don\'t stay up too late! It\'s already 11:50 ______ (69) ______ night.', opts: ['in', 'on', 'at', 'under'], ans: 2, exp: 'at night 為固定時間介系詞搭配。' },
+    { id: 70, unit: 'e1', type: 'mc', q: '【克漏字】Our winter vacation usually starts ______ (70) ______ January and ends in February.', opts: ['on', 'at', 'in', 'from'], ans: 2, exp: '單獨接月份 January 用 in。' },
+    { id: 71, unit: 'e1', type: 'mc', q: 'A: What\'s the date of your grandpa\'s birthday?\nB: It\'s on August ______ (23).', opts: ['twenty-three', 'twenty-third', 'twentieth-third', 'twenty-threeth'], ans: 1, exp: '23 的序數為 twenty-third。' },
+    { id: 72, unit: 'e1', type: 'mc', q: 'There are twelve months in a year, and ______ is the eleventh one.', opts: ['September', 'October', 'November', 'December'], ans: 2, exp: '第十一個月是十一月 November。' },
+    { id: 73, unit: 'e1', type: 'mc', q: 'We had a wonderful picnic ______ that sunny Sunday afternoon.', opts: ['in', 'on', 'at', '× (不加介系詞)'], ans: 3, exp: '時間名詞前面有指示代名詞 that 時，不可加任何介系詞。' },
+    { id: 74, unit: 'e1', type: 'mc', q: 'A: ______ is the welcome party?\nB: It\'s at 6:30 p.m. this Saturday.', opts: ['What day', 'When', 'Where', 'How'], ans: 1, exp: '答句包含時刻與星期，用通用時間疑問詞 When 提問最恰當。' },
+    { id: 75, unit: 'e1', type: 'match', q: '【星期全名與縮寫配對】請將左側星期全名與右側正確縮寫配對：', pairs: [['Tuesday', 'Tue.'], ['Thursday', 'Thu.'], ['Saturday', 'Sat.'], ['Sunday', 'Sun.']], exp: '區分 Tuesday (Tue.) 與 Thursday (Thu.) 的拼寫與縮寫。' },
+    { id: 76, unit: 'e1', type: 'mc', q: 'New Year\'s Eve is on ______ 31st. People count down together for the new year.', opts: ['January', 'November', 'December', 'October'], ans: 2, exp: '跨年夜（New Year\'s Eve）在十二月三十一日（December 31st）。' },
+    { id: 77, unit: 'e1', type: 'mc', q: 'My sister is in the ______ grade, and she is thirteen years old.', opts: ['seven', 'seventh', 'seventeenth', 'seventieth'], ans: 1, exp: '七年級（國一）英文為 the seventh grade（用序數詞）。' },
+    { id: 78, unit: 'e1', type: 'mc', q: 'A: What day is ______?\nB: It\'s Thursday.', opts: ['the date', 'today', 'on today', 'in today'], ans: 1, exp: 'What day is today? 詢問今天星期幾。' },
+    { id: 79, unit: 'e1', type: 'mc', q: 'The stars shine brightly in the sky ______ a clear summer night.', opts: ['in', 'on', 'at', 'by'], ans: 1, exp: '特定晴朗的夏夜（a clear summer night）有修飾語，介系詞用 on。' },
+    { id: 80, unit: 'e1', type: 'mc', q: 'Five plus five is ten, and ten plus twenty is ______.', opts: ['thirty', 'thirtieth', 'thirteen', 'thirteenth'], ans: 0, exp: '此處單純計算數學加法 10 + 20 = 30，用基數詞 thirty。' },
+    { id: 81, unit: 'e1', type: 'mc', q: '【閱讀理解】Lisa\'s schedule: Monday (Piano lesson), Wednesday (Swimming), Friday (English club). Question: When does Lisa go swimming?', opts: ['On Mondays.', 'On Wednesdays.', 'On Fridays.', 'On weekends.'], ans: 1, exp: '根據行程表，Lisa 星期三去游泳（On Wednesdays.）。' },
+    { id: 82, unit: 'e1', type: 'mc', q: '【閱讀理解】The Taipei Zoo is open from 9:00 a.m. to 5:00 p.m. every day except Chinese New Year\'s Eve. Question: When is the zoo closed?', opts: ['On Sunday mornings.', 'On Chinese New Year\'s Eve.', 'In July and August.', 'At 4:00 p.m. every day.'], ans: 1, exp: 'except 意為「除了……之外」，動物園僅在除夕休園。' },
+    { id: 83, unit: 'e1', type: 'mc', q: '【閱讀理解】Kevin\'s birthday is on October 15. His sister\'s birthday is ten days after his. Question: When is his sister\'s birthday?', opts: ['October 5.', 'October 15.', 'October 25.', 'November 15.'], ans: 2, exp: '10 月 15 日之後十天即為 10 月 25 日（October 25）。' },
+    { id: 84, unit: 'e1', type: 'mc', q: 'A: ______ is the date of the school trip?\nB: It\'s May 29.', opts: ['What', 'What\'s', 'When', 'Where'], ans: 0, exp: '句中已有動詞 is，疑問詞直接填 What（What is the date...?）。' },
+    { id: 85, unit: 'e1', type: 'mc', q: 'We always have a big family gathering ______ Chinese New Year.', opts: ['during', 'on', 'at', 'under'], ans: 0, exp: 'during Chinese New Year 表示「在春節期間」，文法與語意皆最自然。' },
+    { id: 86, unit: 'e1', type: 'mc', q: 'Which word has the SAME vowel sound as the "a" in "May"?', opts: ['March', 'date', 'Saturday', 'January'], ans: 1, exp: 'May /me/ 與 date /det/ 的母音皆為雙母音 /e/。' },
+    { id: 87, unit: 'e1', type: 'mc', q: 'In the Northern Hemisphere（北半球）, December, January, and February are in ______.', opts: ['spring', 'summer', 'autumn', 'winter'], ans: 3, exp: '北半球 12、1、2 月為冬季（winter）。' },
+    { id: 88, unit: 'e1', type: 'mc', q: 'My dad works from 8:30 a.m. ______ 5:30 p.m. every weekday.', opts: ['at', 'to', 'on', 'in'], ans: 1, exp: 'from...to...（從……到……）為固定搭配。' },
+    { id: 89, unit: 'e1', type: 'mc', q: 'A: Do you have any plans ______ this weekend?\nB: Yes, I\'m going camping with my family.', opts: ['in', 'on', 'at', 'for'], ans: 3, exp: 'plans for this weekend（這個週末的計畫），或直接不加介系詞，選項中 for 最符合名詞搭配。' },
+    { id: 90, unit: 'e1', type: 'match', q: '【疑問詞與答句配對】請將左側問句與右側最適合的答句配對：', pairs: [['What day is it today?', "It's Wednesday."], ["What's the date today?", "It's March 12th."], ['What time is the movie?', "It's at 4:20 p.m."], ['When is your birthday?', "It's on July 8th."]], exp: '精準區分 What day / What\'s the date / What time / When 四大時間疑問句。' },
+    { id: 91, unit: 'e1', type: 'mc', q: 'The plane arrives in Tokyo ______ 10:15 ______ the morning of August 3rd.', opts: ['at; in', 'at; on', 'on; in', 'in; on'], ans: 1, exp: '時刻 10:15 用 at；特定某天早上 the morning of August 3rd 用 on。' },
+    { id: 92, unit: 'e1', type: 'mc', q: 'Thirty-first is the ordinal number for ______.', opts: ['13', '30', '31', '33'], ans: 2, exp: 'thirty-first 為 31 的序數。' },
+    { id: 93, unit: 'e1', type: 'mc', q: 'A: Is April Fools\' Day on April 1st?\nB: Yes, ______.', opts: ['today is', 'it is', 'there is', 'they are'], ans: 1, exp: '主詞 April Fools\' Day 為單數事物，簡答代名詞用 it（Yes, it is.）。' },
+    { id: 94, unit: 'e1', type: 'mc', q: 'Students in Taiwan usually start a new school year ______ September.', opts: ['in', 'on', 'at', 'to'], ans: 0, exp: '月份 September 前用介系詞 in。' },
+    { id: 95, unit: 'e1', type: 'mc', q: 'If today is Friday, the day after tomorrow is ______.', opts: ['Saturday', 'Sunday', 'Monday', 'Thursday'], ans: 1, exp: 'the day after tomorrow 意為「後天」，星期五的後天是星期日（Sunday）。' },
+    { id: 96, unit: 'e1', type: 'mc', q: 'Which sentence is WRONG?', opts: ['His birthday is in May.', 'His birthday is on May 5.', 'His birthday is on May fifth.', 'His birthday is in May 5th.'], ans: 3, exp: '有明確日期（May 5th）時必須用 on，不可用 in。' },
+    { id: 97, unit: 'e1', type: 'mc', q: 'We watched a great movie ______ last Saturday night.', opts: ['on', 'in', 'at', '× (不填)'], ans: 3, exp: 'last Saturday night 前面有 last，不可加任何介系詞。' },
+    { id: 98, unit: 'e1', type: 'mc', q: 'The ______ month of the year is June.', opts: ['six', 'sixth', 'sixteenth', 'sixtieth'], ans: 1, exp: '六月是第六個月（the sixth month）。' },
+    { id: 99, unit: 'e1', type: 'mc', q: 'A: When do you usually do your homework?\nB: I usually do it ______ the evening.', opts: ['in', 'on', 'at', 'of'], ans: 0, exp: 'in the evening（在晚上）用介系詞 in。' },
+    { id: 100, unit: 'e1', type: 'match', q: '【綜合時間概念配對】請將左側英文與右側中文含義配對：', pairs: [['at noon', '在正午十二點'], ['on weekdays', '在平日（週一至週五）'], ['the day before yesterday', '前天'], ['next month', '下個月']], exp: 'U5 核心時間片語總複習。' },
+
+    // --- e2: U6 There is/are (101~200) ---
+    { id: 101, unit: 'e2', type: 'mc', q: 'Look! ______ two cute koalas sleeping in that big tree.', opts: ['There is', 'There are', 'There have', 'They have'], ans: 1, exp: '表示「某處有……」用 There is/are；後接複數名詞 two cute koalas，故選 There are。' },
+    { id: 102, unit: 'e2', type: 'mc', q: '______ a tall tree and many colorful flowers in front of my grandparents\' house.', opts: ['There is', 'There are', 'There has', 'It has'], ans: 0, exp: '「就近原則」：最靠近 be 動詞的第一個名詞為單數 a tall tree，故用 There is。' },
+    { id: 103, unit: 'e2', type: 'mc', q: 'A: Is there a post office near here?\nB: Yes, ______.', opts: ["there's", 'there is', 'it is', 'there are'], ans: 1, exp: 'Is there...? 的肯定簡答必須完整寫出 Yes, there is.（不可縮寫為 there\'s）。' },
+    { id: 104, unit: 'e2', type: 'mc', q: 'I\'m very thirsty, Mom. Could you give me ______ water, please?', opts: ['any', 'some', 'many', 'a'], ans: 1, exp: '禮貌請求並期待對方答應的疑問句中，必須用 some；且 water 為不可數名詞不可接 many 或 a。' },
+    { id: 105, unit: 'e2', type: 'mc', q: 'There ______ any milk in the refrigerator. Let\'s go to the supermarket to buy some.', opts: ['is', 'isn\'t', 'are', 'aren\'t'], ans: 1, exp: '句中有 any 提示為否定句；milk 為不可數名詞視為單數，故選 isn\'t。' },
+    { id: 106, unit: 'e2', type: 'mc', q: 'A: How many ______ are there on the farm?\nB: There are twenty.', opts: ['sheep', 'sheeps', 'horse', 'cow'], ans: 0, exp: 'How many 後接複數可數名詞；sheep 單複數同形不加 s，其餘 horse, cow 需加 s 才對。' },
+    { id: 107, unit: 'e2', type: 'mc', q: 'Which sentence is GRAMMATICALLY CORRECT?', opts: ['There have five people in my family.', 'There has a dog under the table.', 'My school has a big library.', 'Are there any bread on the plate?'], ans: 2, exp: 'A、B 不可寫 There have/has；D bread 不可數應用 Is there；唯有 C「主詞 My school + has」完全正確。' },
+    { id: 108, unit: 'e2', type: 'mc', q: 'There are three ______ and two ______ playing in the park.', opts: ['child; woman', 'children; women', 'childs; womans', 'children; woman'], ans: 1, exp: '不規則複數變化：child → children，woman → women。' },
+    { id: 109, unit: 'e2', type: 'mc', q: 'A: ______ there any lions in the Taipei Zoo?\nB: Yes, there are four.', opts: ['Is', 'Are', 'Do', 'Have'], ans: 1, exp: 'lions 為複數名詞，存在句型疑問句句首用 Are。' },
+    { id: 110, unit: 'e2', type: 'mc', q: 'Kevin is sitting ______ Amy and Ben, so he can talk to both of them easily.', opts: ['in front of', 'behind', 'between', 'under'], ans: 2, exp: 'between A and B 表示「在 A 和 B 兩者之間」。' },
+    { id: 111, unit: 'e2', type: 'mc', q: 'Please buy two ______ of juice and three ______ of bread on your way home.', opts: ['glass; piece', 'glasses; pieces', 'glasses; piece', 'glass; pieces'], ans: 1, exp: '不可數名詞的量化複數變化加在量詞上：two glasses of juice、three pieces of bread。' },
+    { id: 112, unit: 'e2', type: 'mc', q: '______ some money and a smartphone in Leo\'s pocket.', opts: ['There is', 'There are', 'There have', 'They are'], ans: 0, exp: '就近原則：第一個名詞 money 為不可數名詞（視為單數），故用 There is。' },
+    { id: 113, unit: 'e2', type: 'mc', q: 'A: Are there ______ elephants over there?\nB: No, there aren\'t ______.', opts: ['some; some', 'any; any', 'some; any', 'any; some'], ans: 1, exp: '一般疑問句與否定句中皆使用 any。' },
+    { id: 114, unit: 'e2', type: 'mc', q: 'How many ______ are there in a year? Twelve!', opts: ['month', 'months', 'day', 'week'], ans: 1, exp: 'How many 後接複數可數名詞 months。' },
+    { id: 115, unit: 'match', q: '【不規則名詞單複數配對】請將左側單數名詞與右側正確複數形配對：', pairs: [['mouse (老鼠)', 'mice'], ['foot (腳)', 'feet'], ['tooth (牙齒)', 'teeth'], ['deer (鹿)', 'deer']], exp: '熟記四大高頻不規則複數名詞變化。' },
+    { id: 116, unit: 'e2', type: 'mc', q: 'Look at the picture! The big brown bear is hiding ______ the big rock, so we can only see its ears.', opts: ['in front of', 'behind', 'on', 'over'], ans: 1, exp: '躲在大石頭「後面」（behind）所以只能看到耳朵。' },
+    { id: 117, unit: 'e2', type: 'mc', q: 'A: Would you like ______ hot tea?\nB: Yes, please. It\'s really cold today.', opts: ['any', 'some', 'a', 'many'], ans: 1, exp: 'Would you like...? 為禮貌邀請提供飲食，必須使用 some。' },
+    { id: 118, unit: 'e2', type: 'mc', q: 'There ______ a lot of homework today, so I can\'t watch TV tonight.', opts: ['is', 'are', 'have', 'has'], ans: 0, exp: 'homework（功課）為不可數名詞，永遠視為單數，搭配 There is。' },
+    { id: 119, unit: 'e2', type: 'mc', q: 'A: How many tigers ______ in that cage?\nB: Only one.', opts: ['is there', 'are there', 'there is', 'there are'], ans: 1, exp: 'How many + 複數名詞後接疑問句倒裝語序 are there（即使回答只有一隻，問句仍用 are there）。' },
+    { id: 120, unit: 'e2', type: 'mc', q: 'There ______ two big supermarkets next to our school. Shopping is very convenient here.', opts: ['is', 'are', 'has', 'have'], ans: 1, exp: 'two big supermarkets 為複數，搭配 There are。' },
+    { id: 121, unit: 'e2', type: 'mc', q: 'Look! There are five ______ swimming happily in the pond.', opts: ['fish', 'duck', 'frog', 'turtle'], ans: 0, exp: 'five 後接複數名詞；fish 單複數同形，其餘 duck, frog, turtle 需加 s 才對。' },
+    { id: 122, unit: 'e2', type: 'mc', q: 'A: Is there any meat in the kitchen?\nB: No, ______.', opts: ['there isn\'t', 'there aren\'t', 'it isn\'t', 'there is'], ans: 0, exp: '問句為 Is there...?，否定簡答用 No, there isn\'t.。' },
+    { id: 123, unit: 'e2', type: 'mc', q: 'There are ______ comic books on the desk, and you can read ______ of them.', opts: ['any; some', 'some; any', 'some; a', 'any; an'], ans: 1, exp: '肯定句用 some comic books；後半句 any of them 表示「其中任何一本」。' },
+    { id: 124, unit: 'e2', type: 'mc', q: 'My little brother has two ______ in his small cage.', opts: ['mouse', 'mouses', 'mice', 'a mouse'], ans: 2, exp: 'two 後接複數名詞，mouse 的複數為 mice。' },
+    { id: 125, unit: 'e2', type: 'mc', q: 'A: Where is the hippo?\nB: Look! It\'s ______ in the water.', opts: ['in over there', 'at over there', 'over there', 'on over there'], ans: 2, exp: 'over there（在那邊）本身已是地方副詞片語，前面不可加任何介系詞。' },
+    { id: 126, unit: 'e2', type: 'mc', q: '______ there any orange juice in the bottle?', opts: ['Are', 'Is', 'Do', 'Have'], ans: 1, exp: 'orange juice 為不可數名詞，疑問句句首用 Is。' },
+    { id: 127, unit: 'e2', type: 'mc', q: 'There ______ four people in my family: my parents, my sister, and me.', opts: ['is', 'are', 'have', 'has'], ans: 1, exp: '「我家有四口人」存在句型用 There are four people in my family.（或 I have four people... 較不自然，標準為 There are 或 My family has）。' },
+    { id: 128, unit: 'e2', type: 'mc', q: 'The cat is sleeping ______ the chair. You can\'t see it if you don\'t look down.', opts: ['on', 'above', 'under', 'in front of'], ans: 2, exp: '低頭往下看才看得到，說明貓睡在椅子「底下」（under）。' },
+    { id: 129, unit: 'e2', type: 'mc', q: 'How many ______ of rice does your family eat every month?', opts: ['bag', 'bags', 'piece', 'glass'], ans: 1, exp: 'How many 後接複數量詞 bags（幾袋米）。' },
+    { id: 130, unit: 'match', q: '【不可數名詞量詞配對】請將左側量詞片語與右側名詞正確配對：', pairs: [['a glass of', 'milk / juice'], ['a piece of', 'bread / cake'], ['a cup of', 'hot tea / coffee'], ['a bowl of', 'rice / soup']], exp: '熟記常見不可數名詞與專屬量詞搭配。' },
+    { id: 131, unit: 'e2', type: 'mc', q: 'There ______ a pencil, two erasers, and three pens in my pencil box.', opts: ['are', 'is', 'have', 'has'], ans: 1, exp: '就近原則：最靠近 be 動詞的是單數名詞 a pencil，故選 is。' },
+    { id: 132, unit: 'e2', type: 'mc', q: 'A: Are there any kangaroos in Taiwan?\nB: Yes, ______ are some in the zoo.', opts: ['they', 'there', 'these', 'those'], ans: 1, exp: '存在句型主詞必須保持 there（Yes, there are some...）。' },
+    { id: 133, unit: 'e2', type: 'mc', q: 'Which noun is UNCOUNTABLE（不可數名詞）?', opts: ['apple', 'elephant', 'bread', 'fox'], ans: 2, exp: 'bread（麵包）在英文中為不可數名詞，不可直接加 s。' },
+    { id: 134, unit: 'e2', type: 'mc', q: 'There ______ no clouds in the sky today. It\'s a sunny day!', opts: ['is', 'are', 'isn\'t', 'aren\'t'], ans: 1, exp: '句中已有否定詞 no（不可再用 aren\'t 雙重否定），clouds 為複數，故選 are。' },
+    { id: 135, unit: 'e2', type: 'mc', q: 'Can I have ______ cookies, Mom? I\'m really hungry after the basketball game.', opts: ['any', 'some', 'a', 'an'], ans: 1, exp: '禮貌請求並期待獲得允許的疑問句中，用 some 搭配複數 cookies。' },
+    { id: 136, unit: 'e2', type: 'mc', q: 'The bank is ______ the bakery. You just walk out of the bakery and turn right.', opts: ['between', 'next to', 'under', 'in'], ans: 1, exp: '走出麵包店右轉就是銀行，表示在「旁邊」（next to）。' },
+    { id: 137, unit: 'e2', type: 'mc', q: 'A: How many ______ are there in the picture?\nB: There are three.', opts: ['fox', 'foxs', 'foxes', 'a fox'], ans: 2, exp: '字尾為 x 的名詞，複數加 es，拼作 foxes。' },
+    { id: 138, unit: 'e2', type: 'mc', q: '______ there a big park across from your apartment?', opts: ['Are', 'Is', 'Do', 'Does'], ans: 1, exp: 'a big park 為單數，疑問句句首用 Is。' },
+    { id: 139, unit: 'e2', type: 'mc', q: 'My sister ______ a cute rabbit, and ______ a small house for it in our garden.', opts: ['has; there is', 'there is; has', 'have; there are', 'has; there are'], ans: 0, exp: '第一格主詞為人（My sister），表達擁有用 has；第二格表達花園裡存在一個小屋，用 there is。' },
+    { id: 140, unit: 'e2', type: 'mc', q: 'There aren\'t ______ students in the classroom now. Everyone is on the sports field.', opts: ['some', 'any', 'a', 'one'], ans: 1, exp: '否定句（aren\'t）搭配複數名詞 students，使用 any。' },
+    { id: 141, unit: 'e2', type: 'mc', q: 'Brush your ______ twice a day to keep them clean and healthy.', opts: ['tooth', 'tooths', 'teeth', 'teethes'], ans: 2, exp: '刷牙通常刷全部牙齒，tooth 的不規則複數為 teeth。' },
+    { id: 142, unit: 'e2', type: 'mc', q: 'There are ______ of animals in the African savanna, such as lions, zebras, and giraffes.', opts: ['lot', 'a lot', 'many', 'much'], ans: 1, exp: 'a lot of = lots of（許多），題幹後方已有 of，故選 a lot。' },
+    { id: 143, unit: 'e2', type: 'mc', q: 'A: Is there a monkey in the tree?\nB: No, there isn\'t. ______ is a bird in it.', opts: ['It', 'There', 'That', 'This'], ans: 1, exp: '表達樹上有隻鳥，仍須使用存在句型 There is...。' },
+    { id: 144, unit: 'e2', type: 'mc', q: 'How many ______ of water do you drink every day?', opts: ['glass', 'glasses', 'piece', 'pieces'], ans: 1, exp: '喝幾「杯」水，量詞 glass 需用複數 glasses。' },
+    { id: 145, unit: 'match', q: '【There is/are vs have/has 辨析配對】請選出每句空格的正確動詞：', pairs: [['______ a zoo in this city.', 'There is'], ['This city ______ a big zoo.', 'has'], ['______ many trees in the park.', 'There are'], ['We ______ many books at home.', 'have']], exp: '「某地有」用 There is/are；「某人/某地擁有」用 have/has。' },
+    { id: 146, unit: 'e2', type: 'mc', q: 'There ______ any good news in today\'s newspaper.', opts: ['isn\'t', 'aren\'t', 'is', 'are'], ans: 0, exp: 'news（消息／新聞）字尾雖有 s，但為「不可數名詞」視為單數！搭配 any 用 isn\'t。' },
+    { id: 147, unit: 'e2', type: 'mc', q: 'Look at those ______! They have long tails and love eating bananas.', opts: ['monkey', 'monkeies', 'monkeys', 'a monkey'], ans: 2, exp: '字尾為「母音 + y」的名詞（monkey），複數直接加 s，拼作 monkeys。' },
+    { id: 148, unit: 'e2', type: 'mc', q: 'A: ______ is in front of the lion?\nB: A cute baby lion is!', opts: ['Who', 'What', 'Where', 'How many'], ans: 1, exp: '詢問獅子前面「有什麼動物」，用 What 提問。' },
+    { id: 149, unit: 'e2', type: 'mc', q: 'There ______ two bowls of beef noodles on the dining table.', opts: ['is', 'are', 'has', 'have'], ans: 1, exp: 'two bowls（兩碗）為複數單位，be 動詞用 are。' },
+    { id: 150, unit: 'e2', type: 'mc', q: 'Which sentence is WRONG?', opts: ['There is some juice in the glass.', 'Are there any apples in the basket?', 'Yes, there\'s.', 'How many girls are there in your class?'], ans: 2, exp: 'Yes, there is. 肯定簡答絕對不可縮寫成 Yes, there\'s.。' },
+    { id: 151, unit: 'e2', type: 'mc', q: '【克漏字】Welcome to our city zoo! Look! There ______ (151) ______ a big hippo swimming in the pool.', opts: ['is', 'are', 'has', 'have'], ans: 0, exp: 'a big hippo 為單數，搭配 There is。' },
+    { id: 152, unit: 'e2', type: 'mc', q: '【克漏字】Next to the pool, there are ______ (152) ______ zebras eating grass under the trees.', opts: ['any', 'some', 'a', 'an'], ans: 1, exp: '肯定句中修飾複數名詞 zebras，用 some。' },
+    { id: 153, unit: 'e2', type: 'mc', q: '【克漏字】Are there ______ (153) ______ koalas in this zoo? Yes, there are three over there!', opts: ['some', 'any', 'a', 'much'], ans: 1, exp: '疑問句中詢問複數名詞，用 any。' },
+    { id: 154, unit: 'e2', type: 'mc', q: '【克漏字】Look! There ______ (154) ______ a mother koala and two baby koalas in that eucalyptus tree.', opts: ['is', 'are', 'have', 'has'], ans: 0, exp: '就近原則：第一個名詞 a mother koala 為單數，故用 is。' },
+    { id: 155, unit: 'e2', type: 'mc', q: '【克漏字】How many ______ (155) ______ are there in the zoo? Let\'s check the map!', opts: ['animal', 'animals', 'kind of animal', 'an animal'], ans: 1, exp: 'How many 後接複數可數名詞 animals。' },
+    { id: 156, unit: 'e2', type: 'mc', q: 'There isn\'t ______ sugar in my coffee. Can you pass me some?', opts: ['some', 'any', 'many', 'few'], ans: 1, exp: '否定句（isn\'t）且 sugar 為不可數名詞，故選 any。' },
+    { id: 157, unit: 'e2', type: 'mc', q: 'The teacher is standing ______ the blackboard and writing new English words.', opts: ['in front of', 'behind', 'under', 'between'], ans: 0, exp: '老師站在黑板「前面」（in front of）寫字。' },
+    { id: 158, unit: 'e2', type: 'mc', q: 'A: Are there any libraries near your home?\nB: No, there aren\'t ______, but there is ______ near my school.', opts: ['any; one', 'some; it', 'any; it', 'some; one'], ans: 0, exp: '否定句用 any；第二格指「一座（同類但不同個體的圖書館）」用不定代名詞 one。' },
+    { id: 159, unit: 'e2', type: 'mc', q: 'There ______ a lot of people at the night market on weekends.', opts: ['is', 'are', 'has', 'have'], ans: 1, exp: 'people（人們）本身就是複數名詞，搭配 There are。' },
+    { id: 160, unit: 'match', q: '【方位介系詞配對】請將左側英文片語與右側正確中文配對：', pairs: [['in front of the tree', '在樹的前面'], ['behind the door', '在門的後面'], ['next to the bank', '在銀行旁邊'], ['between the zoo and the park', '在動物園和公園之間']], exp: '熟記 U6 四大核心方位介系詞片語。' },
+    { id: 161, unit: 'e2', type: 'mc', q: 'How many ______ do you see in the picture? I see four.', opts: ['man', 'woman', 'children', 'child'], ans: 2, exp: 'How many 後必須接複數可數名詞 children。' },
+    { id: 162, unit: 'e2', type: 'mc', q: 'There is ______ apple and ______ banana on the kitchen table.', opts: ['a; an', 'an; a', 'an; an', 'a; a'], ans: 1, exp: 'apple 為母音開頭用 an；banana 為子音開頭用 a。' },
+    { id: 163, unit: 'e2', type: 'mc', q: 'A: ______ there any water in the cup?\nB: Yes, there is a little.', opts: ['Are', 'Is', 'Do', 'Have'], ans: 1, exp: 'water 為不可數名詞，疑問句用 Is。' },
+    { id: 164, unit: 'e2', type: 'mc', q: 'There ______ twenty-four hours in a day and seven days in a week.', opts: ['is', 'are', 'has', 'have'], ans: 1, exp: '就近原則：第一個名詞 twenty-four hours 為複數，故用 There are。' },
+    { id: 165, unit: 'e2', type: 'mc', q: 'We don\'t have ______ homework this weekend, so we can go hiking.', opts: ['some', 'any', 'many', 'a'], ans: 1, exp: '否定句（don\'t have）搭配不可數名詞 homework，用 any。' },
+    { id: 166, unit: 'e2', type: 'mc', q: 'Look at the ______! They are jumping with their babies in their pouches（育兒袋）.', opts: ['hippos', 'kangaroos', 'zebras', 'foxes'], ans: 1, exp: '有育兒袋（pouches）且會跳躍的是袋鼠（kangaroos）。' },
+    { id: 167, unit: 'e2', type: 'mc', q: 'There ______ a pair of shoes under the bed.', opts: ['is', 'are', 'have', 'has'], ans: 0, exp: 'a pair of（一雙）為單數單位，be 動詞用 is。' },
+    { id: 168, unit: 'e2', type: 'mc', q: 'A: How many tigers are there in the picture?\nB: There are ______.', opts: ['no', 'none', 'any', 'not'], ans: 1, exp: '回答數量「一個也沒有」時，代名詞單獨使用 none（There are none. = There aren\'t any.）。' },
+    { id: 169, unit: 'e2', type: 'mc', q: '【閱讀理解】In Amy\'s bedroom, there is a bed next to the window. Between the bed and the desk, there is a small chair. Under the desk, there is a cute dog. Question: Where is the small chair?', opts: ['Under the desk.', 'On the bed.', 'Between the bed and the desk.', 'In front of the window.'], ans: 2, exp: '根據短文「Between the bed and the desk, there is a small chair.」。' },
+    { id: 170, unit: 'e2', type: 'mc', q: '【閱讀理解】Mr. Lin\'s farm has ten pigs, fifteen sheep, and twenty chickens. There are also two horses and a dog on the farm. Question: How many sheep are there on Mr. Lin\'s farm?', opts: ['Ten.', 'Fifteen.', 'Twenty.', 'Two.'], ans: 1, exp: '短文提到 fifteen sheep（十五隻綿羊）。' },
+    { id: 171, unit: 'e2', type: 'mc', q: '【閱讀理解】Mom: Leo, are there any eggs in the fridge? Leo: Let me check. Well, there is only one egg, but there are two bottles of milk. Question: What is in the fridge?', opts: ['There are two eggs.', 'There is no milk.', 'There is one egg and two bottles of milk.', 'There are many apples.'], ans: 2, exp: '冰箱裡只有一顆蛋和兩瓶牛奶。' },
+    { id: 172, unit: 'e2', type: 'mc', q: 'There ______ a lot of rain in Taipei in winter.', opts: ['is', 'are', 'have', 'has'], ans: 0, exp: 'rain（雨水）為不可數名詞，搭配 There is。' },
+    { id: 173, unit: 'e2', type: 'mc', q: 'Are there ______ famous night markets in Tainan?', opts: ['some', 'any', 'a', 'much'], ans: 1, exp: '疑問句中搭配複數名詞 night markets，使用 any。' },
+    { id: 174, unit: 'e2', type: 'mc', q: 'The little boy is standing ______ his mother, holding her hand tightly.', opts: ['next to', 'between', 'under', 'over'], ans: 0, exp: '牽著媽媽的手站在「旁邊」（next to）。' },
+    { id: 175, unit: 'match', q: '【問答句配對】請將左側問句與右側正確簡答配對：', pairs: [['Is there a lion over there?', 'Yes, there is.'], ['Are there any bears in the zoo?', "No, there aren't."], ['How many foxes are there?', 'There are five.'], ['Do you have any pets?', 'Yes, I have two dogs.']], exp: '區分 Is there / Are there / How many / Do you have 四種問答結構。' },
+    { id: 176, unit: 'e2', type: 'mc', q: 'There ______ some bread and two eggs on my breakfast plate.', opts: ['are', 'is', 'have', 'has'], ans: 1, exp: '就近原則：第一個名詞 some bread 為不可數名詞（單數），故用 is。' },
+    { id: 177, unit: 'e2', type: 'mc', q: 'There ______ two eggs and some bread on my breakfast plate.', opts: ['are', 'is', 'have', 'has'], ans: 0, exp: '就近原則：第一個名詞 two eggs 為複數，故用 are。' },
+    { id: 178, unit: 'e2', type: 'mc', q: 'How many ______ are there in the word "elephant"? There are two.', opts: ['"e"', '"e\'s" / "e"s', 'a "e"', 'the "e"'], ans: 1, exp: '字母的複數通常加 \'s 或 s（two e\'s），elephant 中有兩個字母 e。' },
+    { id: 179, unit: 'e2', type: 'mc', q: 'A: Can I have ______ ice cream, Dad?\nB: Sure, here you are.', opts: ['any', 'some', 'many', 'a'], ans: 1, exp: '禮貌請求且 ice cream 在此為不可數食物，用 some。' },
+    { id: 180, unit: 'e2', type: 'mc', q: 'There ______ a big blackboard and thirty desks in our classroom.', opts: ['is', 'are', 'have', 'has'], ans: 0, exp: '就近原則：a big blackboard 為單數，故用 is。' },
+    { id: 181, unit: 'e2', type: 'mc', q: 'Which animal has black and white stripes（條紋）all over its body?', opts: ['A hippo.', 'A zebra.', 'A koala.', 'A lion.'], ans: 1, exp: '全身黑白條紋的是斑馬（zebra）。' },
+    { id: 182, unit: 'e2', type: 'mc', q: 'There are ______ trees on both sides of the street. It looks very green and beautiful.', opts: ['much', 'any', 'many', 'a'], ans: 2, exp: '肯定句中修飾複數可數名詞 trees，用 many。' },
+    { id: 183, unit: 'e2', type: 'mc', q: 'A: ______ there any milk in the glass?\nB: No, it\'s empty.', opts: ['Are', 'Is', 'Do', 'Does'], ans: 1, exp: 'milk 不可數，疑問句句首用 Is。' },
+    { id: 184, unit: 'e2', type: 'mc', q: 'There are five ______ and one ______ in the room.', opts: ['woman; man', 'women; man', 'women; men', 'woman; men'], ans: 1, exp: 'five 後接複數 women；one 後接單數 man。' },
+    { id: 185, unit: 'e2', type: 'mc', q: 'Look! A big bird is flying ______ our heads in the sky.', opts: ['under', 'over / above', 'in', 'between'], ans: 1, exp: '鳥在頭頂上方天空飛翔，用 over / above。' },
+    { id: 186, unit: 'e2', type: 'mc', q: 'There ______ any classes on Sundays.', opts: ['isn\'t', 'aren\'t', 'is', 'are'], ans: 1, exp: 'classes 為複數且句中有 any，用否定複數 aren\'t。' },
+    { id: 187, unit: 'e2', type: 'mc', q: 'How many ______ of bread did you eat for breakfast?', opts: ['glass', 'cup', 'pieces', 'bowl'], ans: 2, exp: '麵包以「片、塊」計算，用複數 pieces。' },
+    { id: 188, unit: 'e2', type: 'mc', q: 'A: Is there a convenience store near your school?\nB: Yes, ______ is right next to the school gate.', opts: ['it', 'there', 'this', 'one'], ans: 0, exp: '注意結構！此句不是簡答，而是另一句完整陳述句，主詞 it 代指前面提到的「那家便利商店」。' },
+    { id: 189, unit: 'e2', type: 'mc', q: 'There ______ a lot of delicious food at the night market.', opts: ['is', 'are', 'have', 'has'], ans: 0, exp: 'food（食物）為不可數名詞，搭配 There is。' },
+    { id: 190, unit: 'match', q: '【名詞可數與不可數分類配對】請將左側名詞與右側屬性配對：', pairs: [['homework / money', '不可數名詞（永遠單數）'], ['sheep / fish', '可數名詞（單複數同形）'], ['child / mouse', '可數名詞（不規則複數）'], ['glass / piece', '常用量詞（可加複數）']], exp: 'U6 名詞單複數與可數性核心分類。' },
+    { id: 191, unit: 'e2', type: 'mc', q: 'There aren\'t ______ pencils in my bag. Could you lend me one?', opts: ['some', 'any', 'a', 'much'], ans: 1, exp: '否定句（aren\'t）搭配複數名詞 pencils，用 any。' },
+    { id: 192, unit: 'e2', type: 'mc', q: 'A: How many ______ are there in your pencil case?\nB: There is only one.', opts: ['ruler', 'rulers', 'eraser', 'pen'], ans: 1, exp: 'How many 後必須接複數可數名詞 rulers。' },
+    { id: 193, unit: 'e2', type: 'mc', q: 'There ______ a cute dog and two cats in Mrs. Chen\'s yard.', opts: ['is', 'are', 'have', 'has'], ans: 0, exp: '就近原則：a cute dog 為單數，故用 is。' },
+    { id: 194, unit: 'e2', type: 'mc', q: 'The playground is ______ the library and the gym.', opts: ['next', 'between', 'in front', 'behind of'], ans: 1, exp: 'between A and B（在……之間）；C 缺少 of；D 多了 of。' },
+    { id: 195, unit: 'e2', type: 'mc', q: 'Would you like ______ juice? We have apple juice and orange juice.', opts: ['any', 'some', 'a', 'many'], ans: 1, exp: '禮貌邀請提供飲料用 some。' },
+    { id: 196, unit: 'e2', type: 'mc', q: 'There ______ some water and three apples on the table.', opts: ['is', 'are', 'have', 'has'], ans: 0, exp: '就近原則：some water 為不可數名詞（單數），故用 is。' },
+    { id: 197, unit: 'e2', type: 'mc', q: 'A: Are there any tigers in the zoo?\nB: No, ______.', opts: ['there isn\'t', 'there aren\'t', 'they aren\'t', 'there are'], ans: 1, exp: 'Are there...? 的否定簡答為 No, there aren\'t.。' },
+    { id: 198, unit: 'e2', type: 'mc', q: 'How many ______ are there on the desk? There are ten.', opts: ['book', 'books', 'water', 'bread'], ans: 1, exp: 'How many 後接複數可數名詞 books。' },
+    { id: 199, unit: 'e2', type: 'mc', q: 'Which sentence is 100% CORRECT?', opts: ['There have two lions in the zoo.', 'Is there any elephants over there?', 'There is a book and two pens on the desk.', 'Yes, there\'s.'], ans: 2, exp: 'A 不可用 There have；B elephants 應用 Are there；D 不可縮寫；唯有 C 符合就近原則完全正確。' },
+    { id: 200, unit: 'e2', type: 'match', q: '【U6 核心文法總檢核配對】請將左側錯誤中式英文與右側正確英文修正配對：', pairs: [['There have three dogs.', 'There are three dogs.'], ['Yes, there\'s.', 'Yes, there is.'], ['Would you like any tea?', 'Would you like some tea?'], ['How many apple is there?', 'How many apples are there?']], exp: '徹底根除國一英文 U6 段考四大最常見錯誤！' }
+  ]
+};
+
+// ============================================================================
+// 4. 應用程式狀態與 localStorage 管理
+// ============================================================================
+const STORAGE_KEY = 'g7_s2_exam3_v3_state';
+
+let appState = {
+  subject: 'eng',        // 預設展示本次最新實裝的英文科（可隨時切換數學/國文/其他科）
+  mode: 'notes',         // 'notes' | 'quiz' | 'wrong'
+  selectedUnits: {
+    math: ['m1', 'm2', 'm3', 'm4'],
+    chi: ['c1', 'c2', 'c3', 'c4'],
+    eng: ['e1', 'e2']
+  },
+  streak: 0,
+  totalOk: 0,
+  wrongBank: {},         // { "eng_12": true, "math_5": true ... }
+  sessionList: [],       // 當前 30 題實戰題目物件
+  answers: {},           // 當前作答狀態
+  expOpen: {},           // 解析展開狀態
+  matchState: {}         // 連連看配對狀態
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const saved = JSON.parse(raw);
+      appState.streak = saved.streak || 0;
+      appState.totalOk = saved.totalOk || 0;
+      appState.wrongBank = saved.wrongBank || {};
+      if (saved.selectedUnits) {
+        appState.selectedUnits = { ...appState.selectedUnits, ...saved.selectedUnits };
+      }
+    }
+  } catch (e) { console.warn('Storage load skipped', e); }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      streak: appState.streak,
+      totalOk: appState.totalOk,
+      wrongBank: appState.wrongBank,
+      selectedUnits: appState.selectedUnits
+    }));
+  } catch (e) { console.warn('Storage save skipped', e); }
+}
+
+// ============================================================================
+// 5. 核心互動邏輯
+// ============================================================================
+function shuffleArray(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function generateQuizSession() {
+  const sub = appState.subject;
+  const pool = QUESTIONS_DB[sub] || [];
+  const activeUnits = appState.selectedUnits[sub] || [];
+  let filtered = pool.filter(q => activeUnits.includes(q.unit));
+  if (filtered.length === 0) filtered = pool.slice();
+
+  const picked = shuffleArray(filtered).slice(0, 30);
+  appState.sessionList = picked;
+  appState.answers = {};
+  appState.expOpen = {};
+  appState.matchState = {};
+
+  picked.forEach(q => {
+    if (q.type === 'match') {
+      appState.matchState[q.id] = {
+        leftOrder: shuffleArray(q.pairs.map((p, idx) => ({ text: p[0], pairIdx: idx }))),
+        rightOrder: shuffleArray(q.pairs.map((p, idx) => ({ text: p[1], pairIdx: idx }))),
+        selLeft: null,
+        selRight: null,
+        matchedPairs: []
+      };
+    }
+  });
+}
+
+function getWrongQuestionsForSubject(sub) {
+  const pool = QUESTIONS_DB[sub] || [];
+  return pool.filter(q => appState.wrongBank[`${sub}_${q.id}`]);
+}
+
+function initWrongMatchStates(list) {
+  list.forEach(q => {
+    if (q.type === 'match' && !appState.matchState[q.id]) {
+      appState.matchState[q.id] = {
+        leftOrder: shuffleArray(q.pairs.map((p, idx) => ({ text: p[0], pairIdx: idx }))),
+        rightOrder: shuffleArray(q.pairs.map((p, idx) => ({ text: p[1], pairIdx: idx }))),
+        selLeft: null,
+        selRight: null,
+        matchedPairs: []
+      };
+    }
+  });
+}
+
+function selectSubject(subId) {
+  appState.subject = subId;
+  appState.answers = {};
+  appState.expOpen = {};
+  appState.matchState = {};
+  const subObj = SUBJECTS.find(s => s.id === subId);
+  if (subObj && subObj.ready && appState.mode === 'quiz') {
+    generateQuizSession();
+  }
+  renderAll();
+}
+
+function setMode(mode) {
+  appState.mode = mode;
+  appState.answers = {};
+  appState.expOpen = {};
+  appState.matchState = {};
+  if (mode === 'quiz') {
+    generateQuizSession();
+  } else if (mode === 'wrong') {
+    initWrongMatchStates(getWrongQuestionsForSubject(appState.subject));
+  }
+  renderAll();
+}
+
+function toggleUnit(unitId) {
+  const sub = appState.subject;
+  const list = appState.selectedUnits[sub] || [];
+  if (list.includes(unitId)) {
+    if (list.length === 1) return; // 至少保留一個單元
+    appState.selectedUnits[sub] = list.filter(u => u !== unitId);
+  } else {
+    appState.selectedUnits[sub] = [...list, unitId];
+  }
+  saveState();
+  if (appState.mode === 'quiz') generateQuizSession();
+  renderAll();
+}
+
+function recordResult(qId, isCorrect) {
+  const key = `${appState.subject}_${qId}`;
+  const prev = appState.answers[qId];
+
+  if (isCorrect) {
+    if (!prev || prev.status !== 'ok') {
+      appState.streak++;
+      appState.totalOk++;
+    }
+    appState.answers[qId] = { status: 'ok', chosen: prev ? prev.chosen : null };
+    if (appState.wrongBank[key]) {
+      delete appState.wrongBank[key];
+    }
+  } else {
+    appState.streak = 0;
+    appState.wrongBank[key] = true;
+  }
+  saveState();
+  updateTopStats();
+}
+
+function answerMC(qId, optIdx) {
+  const list = appState.mode === 'wrong' ? getWrongQuestionsForSubject(appState.subject) : appState.sessionList;
+  const q = list.find(x => x.id === qId);
+  if (!q) return;
+
+  const isCorrect = optIdx === q.ans;
+  appState.answers[qId] = { status: isCorrect ? 'ok' : 'err', chosen: optIdx };
+  recordResult(qId, isCorrect);
+  renderMain();
+}
+
+function pressKey(qId, token) {
+  const inp = document.getElementById(`calc-inp-${qId}`);
+  if (!inp) return;
+  if (token === 'DEL') {
+    inp.value = inp.value.slice(0, -1);
+  } else if (token === 'CLR') {
+    inp.value = '';
+  } else {
+    inp.value += token;
+  }
+  inp.focus();
+}
+
+function normalizeMathStr(s) {
+  return String(s || '').trim().replace(/\s+/g, '').replace(/−/g, '-');
+}
+
+function checkCalc(qId) {
+  const list = appState.mode === 'wrong' ? getWrongQuestionsForSubject(appState.subject) : appState.sessionList;
+  const q = list.find(x => x.id === qId);
+  const inp = document.getElementById(`calc-inp-${qId}`);
+  if (!q || !inp) return;
+
+  const val = normalizeMathStr(inp.value);
+  if (!val) return;
+  const isCorrect = val === normalizeMathStr(q.ans);
+  appState.answers[qId] = { status: isCorrect ? 'ok' : 'err', chosen: inp.value };
+  recordResult(qId, isCorrect);
+  renderMain();
+}
+
+function clickMatch(qId, side, idx) {
+  const ms = appState.matchState[qId];
+  if (!ms) return;
+
+  if (side === 'L') {
+    ms.selLeft = ms.selLeft === idx ? null : idx;
+  } else {
+    ms.selRight = ms.selRight === idx ? null : idx;
+  }
+
+  if (ms.selLeft !== null && ms.selRight !== null) {
+    const lItem = ms.leftOrder[ms.selLeft];
+    const rItem = ms.rightOrder[ms.selRight];
+    if (lItem.pairIdx === rItem.pairIdx) {
+      ms.matchedPairs.push(lItem.pairIdx);
+      ms.selLeft = null;
+      ms.selRight = null;
+      if (ms.matchedPairs.length === ms.leftOrder.length) {
+        appState.answers[qId] = { status: 'ok' };
+        recordResult(qId, true);
+      }
+    } else {
+      appState.answers[qId] = { status: 'err' };
+      recordResult(qId, false);
+      ms.selLeft = null;
+      ms.selRight = null;
+    }
+  }
+  renderMain();
+}
+
+function toggleExp(qId) {
+  appState.expOpen[qId] = !appState.expOpen[qId];
+  renderMain();
+}
+
+function clearSubjectWrongBank() {
+  const sub = appState.subject;
+  Object.keys(appState.wrongBank).forEach(k => {
+    if (k.startsWith(sub + '_')) delete appState.wrongBank[k];
+  });
+  saveState();
+  renderAll();
+}
+
+// ============================================================================
+// 6. UI 渲染引擎
+// ============================================================================
+function updateTopStats() {
+  document.getElementById('st-streak').textContent = appState.streak;
+  document.getElementById('st-total-ok').textContent = appState.totalOk;
+  document.getElementById('st-wrong-count').textContent = Object.keys(appState.wrongBank).length;
+}
+
+function renderSubjectTabs() {
+  const wrap = document.getElementById('subject-tabs');
+  wrap.innerHTML = SUBJECTS.map(s => {
+    const isAct = s.id === appState.subject;
+    const badge = s.ready
+      ? `<span class="tag-ready">已實裝</span>`
+      : `<span class="tag-soon">建置中</span>`;
+    return `<button class="sub-btn ${isAct ? 'active' : ''} ${!s.ready ? 'locked' : ''}" onclick="selectSubject('${s.id}')">${s.name} ${badge}</button>`;
+  }).join('');
+}
+
+function getEncourageMessage() {
+  if (appState.streak >= 10) return `🔥 太神啦！已經連續答對 ${appState.streak} 題，段考滿分穩穩在握！`;
+  if (appState.streak >= 5) return `⚡ 手感火熱！連對 ${appState.streak} 題，繼續保持這股節奏！`;
+  if (appState.streak >= 1) return `✨ 很棒的開始！穩紮穩打看清題目關鍵字，一題一題拿下！`;
+  return `💡 無計時壓力模式：先看重點講義再做 30 題實戰，錯題會自動收進錯題本！`;
+}
+
+function renderMain() {
+  const main = document.getElementById('main-app');
+  const subObj = SUBJECTS.find(s => s.id === appState.subject);
+  if (!subObj) return;
+
+  if (!subObj.ready) {
+    main.innerHTML = `
+      <div class="coming-card">
+        <h2>🚧 ${subObj.name}｜深度講義與題庫建置排程中</h2>
+        <p>本系統採高規格人工精校模式，確保每一張講義與每一題解析零錯誤。目前「1. 數學」、「2. 國文」、「3. 英文」共 600 題與 28 張深度講義已全面開放！</p>
+        <div class="roadmap-list">
+          <strong>本科目規劃單元骨架：</strong>
+          ${subObj.units.map(u => `<div>📌 ${u.name}</div>`).join('')}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const activeUnits = appState.selectedUnits[subObj.id] || [];
+  const subWrongList = getWrongQuestionsForSubject(subObj.id);
+
+  let html = `
+    <div class="control-panel">
+      <div class="mode-tabs">
+        <button class="mode-btn ${appState.mode === 'notes' ? 'active' : ''}" onclick="setMode('notes')">📖 重點整理 (${(NOTES_DB[subObj.id] || []).length}張)</button>
+        <button class="mode-btn ${appState.mode === 'quiz' ? 'active' : ''}" onclick="setMode('quiz')">✍️ 30題實戰</button>
+        <button class="mode-btn ${appState.mode === 'wrong' ? 'active' : ''}" onclick="setMode('wrong')">📕 錯題本 (${subWrongList.length})</button>
+      </div>
+      <div class="unit-filter-row">
+        <span class="unit-label">單元篩選（點擊切換）：</span>
+        ${subObj.units.map(u => {
+          const chk = activeUnits.includes(u.id);
+          return `<span class="unit-chip ${chk ? 'checked' : ''}" onclick="toggleUnit('${u.id}')">${chk ? '✓ ' : ''}${u.name}</span>`;
+        }).join('')}
+      </div>
+      <div class="encourage-bar">
+        <span>${getEncourageMessage()}</span>
+        <span>本科目題庫總量：${(QUESTIONS_DB[subObj.id] || []).length} 題</span>
+      </div>
+    </div>
+  `;
+
+  if (appState.mode === 'notes') {
+    const notes = (NOTES_DB[subObj.id] || []).filter(n => activeUnits.includes(n.unit));
+    html += `<div class="notes-grid">`;
+    notes.forEach(n => {
+      const unitObj = subObj.units.find(u => u.id === n.unit);
+      html += `
+        <div class="note-card">
+          <span class="note-unit-tag">${unitObj ? unitObj.name : ''}</span>
+          <div class="note-title">${n.title}</div>
+          <ul class="note-points">
+            ${n.points.map(p => `<li>${p}</li>`).join('')}
+          </ul>
+          <div class="note-trap">${n.trap}</div>
+        </div>
+      `;
+    });
+    html += `</div>`;
+  } else if (appState.mode === 'quiz') {
+    if (appState.sessionList.length === 0) generateQuizSession();
+    const solvedCount = Object.keys(appState.answers).filter(id => appState.answers[id].status === 'ok').length;
+    html += `
+      <div class="quiz-toolbar">
+        <div><strong>🎯 本回實戰進度：</strong>已通過 <span style="color:var(--ok);font-weight:900;">${solvedCount}</span> / ${appState.sessionList.length} 題</div>
+        <button class="btn btn-primary" onclick="generateQuizSession(); renderMain();">🔄 換一批全新 30 題</button>
+      </div>
+    `;
+    html += renderQuestionCards(appState.sessionList, subObj);
+  } else if (appState.mode === 'wrong') {
+    if (subWrongList.length === 0) {
+      html += `
+        <div class="coming-card">
+          <h2>🎉 太棒了！${subObj.name}目前沒有待訂正的錯題</h2>
+          <p>你已經把所有答錯的題目都訂正通過，或尚未產生錯題。快去「30題實戰」挑戰更多題目吧！</p>
+          <button class="btn btn-primary" onclick="setMode('quiz')">✍️ 前往 30 題實戰</button>
+        </div>
+      `;
+    } else {
+      initWrongMatchStates(subWrongList);
+      html += renderWrongDiagnosis(subObj, subWrongList);
+      html += `
+        <div class="quiz-toolbar">
+          <div><strong>📕 專屬錯題重練區：</strong>共 ${subWrongList.length} 題（答對即自動移出錯題本）</div>
+          <button class="btn btn-ghost" onclick="clearSubjectWrongBank()">🗑️ 清空本科錯題</button>
+        </div>
+      `;
+      html += renderQuestionCards(subWrongList, subObj);
+    }
+  }
+
+  main.innerHTML = html;
+}
+
+function renderWrongDiagnosis(subObj, wrongList) {
+  const total = wrongList.length;
+  const rows = subObj.units.map(u => {
+    const cnt = wrongList.filter(q => q.unit === u.id).length;
+    const pct = total > 0 ? Math.round((cnt / total) * 100) : 0;
+    return `
+      <div class="diag-row">
+        <div class="diag-label"><span>${u.name}</span><span>${cnt} 題 (${pct}%)</span></div>
+        <div class="diag-bar-bg"><div class="diag-bar-fill" style="width:${pct}%"></div></div>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="diag-card">
+      <div style="font-weight:800; margin-bottom:10px; color:#0f172a;">📊 本科錯題弱點分佈診斷</div>
+      ${rows}
+    </div>
+  `;
+}
+
+function renderQuestionCards(list, subObj) {
+  const labels = ['A', 'B', 'C', 'D'];
+  return list.map((q, idx) => {
+    const unitObj = subObj.units.find(u => u.id === q.unit);
+    const ansState = appState.answers[q.id];
+    const cardCls = ansState ? (ansState.status === 'ok' ? 'solved-ok' : 'solved-err') : '';
+    const typeLabel = q.type === 'mc' ? '四選一單選' : (q.type === 'calc' ? '計算鍵盤填空' : '觀念配對連連看');
+
+    let bodyHtml = '';
+    if (q.type === 'mc') {
+      bodyHtml = `<div class="mc-options">` + q.opts.map((opt, oIdx) => {
+        let optCls = '';
+        if (ansState) {
+          if (ansState.status === 'ok' && oIdx === q.ans) optCls = 'opt-ok';
+          else if (ansState.status === 'err' && oIdx === ansState.chosen) optCls = 'opt-err';
+        }
+        return `<button class="mc-opt ${optCls}" onclick="answerMC(${q.id}, ${oIdx})"><strong>(${labels[oIdx]})</strong> <span>${opt}</span></button>`;
+      }).join('') + `</div>`;
+    } else if (q.type === 'calc') {
+      const savedVal = ansState && ansState.chosen ? ansState.chosen : '';
+      const keys = ['7','8','9','+','-','DEL','4','5','6','×','÷','CLR','1','2','3','0','.','/'];
+      bodyHtml = `
+        <div class="calc-box">
+          <div class="calc-display-row">
+            <input type="text" class="calc-input" id="calc-inp-${q.id}" value="${savedVal}" placeholder="輸入計算結果（可用下方鍵盤）" onkeydown="if(event.key==='Enter') checkCalc(${q.id})">
+            <button class="btn btn-primary" onclick="checkCalc(${q.id})">核對答案</button>
+          </div>
+          <div class="keypad">
+            ${keys.map(k => {
+              const cls = (k === 'DEL' || k === 'CLR') ? 'key-del' : (['+','-','×','÷','/'].includes(k) ? 'key-op' : '');
+              const disp = k === 'DEL' ? '⌫' : (k === 'CLR' ? '清除' : k);
+              return `<button type="button" class="key-btn ${cls}" onclick="pressKey(${q.id}, '${k}')">${disp}</button>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    } else if (q.type === 'match') {
+      const ms = appState.matchState[q.id];
+      if (ms) {
+        const leftHtml = ms.leftOrder.map((item, lIdx) => {
+          const isMatched = ms.matchedPairs.includes(item.pairIdx);
+          const isSel = ms.selLeft === lIdx;
+          return `<div class="match-item ${isMatched ? 'matched' : (isSel ? 'selected' : '')}" onclick="clickMatch(${q.id}, 'L', ${lIdx})">${item.text}</div>`;
+        }).join('');
+        const rightHtml = ms.rightOrder.map((item, rIdx) => {
+          const isMatched = ms.matchedPairs.includes(item.pairIdx);
+          const isSel = ms.selRight === rIdx;
+          return `<div class="match-item ${isMatched ? 'matched' : (isSel ? 'selected' : '')}" onclick="clickMatch(${q.id}, 'R', ${rIdx})">${item.text}</div>`;
+        }).join('');
+        bodyHtml = `<div class="match-wrap"><div class="match-col">${leftHtml}</div><div class="match-col">${rightHtml}</div></div>`;
+      }
+    }
+
+    let fbHtml = '';
+    if (ansState) {
+      if (ansState.status === 'ok') {
+        fbHtml += `<span class="fb-pill fb-ok">✅ 答對了！太棒了！</span>`;
+      } else {
+        fbHtml += `<span class="fb-pill fb-err">❌ 再想一想！（已自動收錄至錯題本）</span>`;
+      }
+      fbHtml += `<button class="btn btn-amber" onclick="toggleExp(${q.id})">${appState.expOpen[q.id] ? '隱藏詳解' : '💡 查看詳解與正解'}</button>`;
+    }
+
+    const ansReveal = q.type === 'mc' ? `正確答案：(${labels[q.ans]}) ${q.opts[q.ans]}` : (q.type === 'calc' ? `正確答案：${q.ans}` : '全部四組配對完成即過關');
+
+    return `
+      <div class="q-card ${cardCls}">
+        <div class="q-meta">
+          <div class="q-badges">
+            <span class="q-no">第 ${idx + 1} 題 (題庫 #${q.id})</span>
+            <span class="q-type-tag">${unitObj ? unitObj.name : ''}</span>
+            <span class="q-type-tag">${typeLabel}</span>
+          </div>
+        </div>
+        <div class="q-stem">${q.q}</div>
+        ${bodyHtml}
+        <div class="feedback-row">${fbHtml}</div>
+        <div class="exp-box ${appState.expOpen[q.id] ? 'show' : ''}">
+          <div style="font-weight:800; color:#1e40af; margin-bottom:4px;">${ansReveal}</div>
+          <div>${q.exp}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderAll() {
+  updateTopStats();
+  renderSubjectTabs();
+  renderMain();
+}
+
+// ============================================================================
+// 7. 題庫微調防呆校正（確保第 1 題與第 56 題選項與解析完全一致）
+// ============================================================================
+(function sanitizeQuestions() {
+  const q1 = QUESTIONS_DB.eng.find(x => x.id === 1);
+  if (q1) {
+    q1.q = 'A: ______ is the date today?\nB: It is October tenth.';
+    q1.opts = ['What day', 'What', 'When', 'What time'];
+    q1.ans = 1;
+    q1.exp = "問句後方已有動詞 is the date today，故疑問詞直接填 What（What is the date today? = What's the date today?）。";
+  }
+  const q56 = QUESTIONS_DB.eng.find(x => x.id === 56);
+  if (q56) {
+    q56.ans = 3;
+    q56.exp = '只有 Amy 比 Tom 早到，代表 Tom 是「第二個」到達教室的學生（the second student）。';
+  }
+  const q50m = QUESTIONS_DB.math.find(x => x.id === 50);
+  if (q50m) {
+    q50m.pairs = [['y = 2x - 6', '(3, 0)'], ['y = -3x - 12', '(-4, 0)'], ['y = ½x - 2', '(4, 0)'], ['y = 4x - 20', '(5, 0)']];
+  }
+})();
+
+// 啟動系統
+loadState();
+renderAll();
+</script>
+</body>
+</html>
